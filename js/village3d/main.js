@@ -1,0 +1,4 @@
+/* 3D 씰룩 마을 진입점 — index.html 에서 <script type="module"> 로 한 줄만 연결 */
+import { start } from './village3d.js';
+
+start();
