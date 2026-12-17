@@ -15,7 +15,7 @@ let running = false;
 
 /* ---------------- 보리 외형 상태 (모든 장면 공유, 새로고침해도 유지) ---------------- */
 const LOOK_KEY = 'sealook.v3d.look';
-function defaultLook() { return { stripes: false, cushion: false, belly: false, eyes: false, tilt: false, tag: null, tagLine: '', traits: [] }; }
+function defaultLook() { return { stripes: false, cushion: false, belly: false, eyes: false, tilt: false, tag: null, tagLine: '', traits: [], bought: null, boughtSpot: -1 }; }   // bought: 상점에서 데려온 물건(내 방에 놓임)
 function loadLook() {
   try { return Object.assign(defaultLook(), JSON.parse(sessionStorage.getItem(LOOK_KEY)) || {}, { eyes: false }); } catch (e) { return defaultLook(); }   // 눈 색 특징은 뺌(3차)
 }
@@ -27,7 +27,7 @@ export function setLook(patch) {
   lookListeners.forEach(fn => fn(V.look));
 }
 export function resetLook(keepTag) {
-  const keep = keepTag ? { tag: V.look.tag, tagLine: V.look.tagLine, traits: V.look.traits } : {};
+  const keep = keepTag ? { tag: V.look.tag, tagLine: V.look.tagLine, traits: V.look.traits, bought: V.look.bought, boughtSpot: V.look.boughtSpot } : {};
   V.look = Object.assign(defaultLook(), keep);
   setLook({});
 }

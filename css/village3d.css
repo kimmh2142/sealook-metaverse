@@ -185,7 +185,7 @@
 .v3s-tag{position:absolute;left:0;top:0;display:flex;align-items:center;gap:4px;white-space:nowrap;font-size:13px;font-weight:900;color:#26344f;background:#fff;padding:4px 10px 4px 7px;border-radius:999px;box-shadow:0 3px 10px rgba(30,50,80,.2);transition:opacity .25s;pointer-events:none;z-index:2}
 .v3s-tag i{font-style:normal;font-size:15px}
 .v3s-tag:not(.on){opacity:0!important}
-.v3s-panel{position:absolute;left:0;right:0;bottom:0;z-index:6;padding:14px 12px 20px;border-radius:24px 24px 0 0;background:#fffaf3;box-shadow:0 -10px 30px rgba(20,30,50,.22);animation:v3dSheet .3s ease}
+.v3s-panel{position:absolute;left:0;right:0;bottom:0;z-index:6;padding:14px 12px 38px;border-radius:24px 24px 0 0;background:#fffaf3;box-shadow:0 -10px 30px rgba(20,30,50,.22);animation:v3dSheet .3s ease}
 .v3s-head{display:flex;align-items:baseline;justify-content:space-between;padding:0 4px 10px}
 .v3s-head b{font-size:16.5px;color:#26344f}
 .v3s-head small{font-size:11px;font-weight:700;color:#8a7a68}
@@ -201,3 +201,18 @@
 @keyframes v3dBeat{40%{transform:scale(1.15)}}
 /* 3차: 비교 장면 표시 */
 .v3g-mark{position:absolute;left:0;top:0;white-space:nowrap;font-size:11.5px;font-weight:900;color:#5a3c00;background:#ffd34d;padding:2px 8px;border-radius:8px;box-shadow:0 2px 6px rgba(0,0,0,.15);pointer-events:none;animation:v3dCard .5s ease}
+/* 3차: 상점 데려가기 · 내 방 새로 온 물건 */
+.v3s-card{cursor:pointer;border:2.5px solid transparent;position:relative}
+.v3s-card.sel{border-color:#2fb5ad;background:#f2fffd}
+.v3s-card.sel::after{content:'✓';position:absolute;top:6px;right:8px;width:20px;height:20px;border-radius:50%;background:#2fb5ad;color:#fff;font-size:12px;font-weight:900;display:grid;place-items:center}
+.v3s-take{display:block;width:100%;margin-top:12px;background:#2fb5ad!important;color:#fff!important}
+.v3s-done{position:absolute;left:0;right:0;bottom:0;z-index:7;padding:16px 16px 40px;border-radius:24px 24px 0 0;background:#fffaf3;box-shadow:0 -10px 30px rgba(20,30,50,.22);animation:v3dSheet .35s ease}
+.v3s-dhead{display:flex;align-items:center;gap:10px}
+.v3s-dhead b{font-size:17px;color:#26344f;line-height:1.3}
+.v3s-done ul{list-style:none;margin:12px 0 14px;padding:0;display:flex;flex-direction:column;gap:7px}
+.v3s-done li{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:800;color:#3b4a66;background:#fff;border-radius:12px;padding:9px 11px;box-shadow:0 2px 8px rgba(30,50,80,.08)}
+.v3s-done li i{font-style:normal;font-size:18px}
+.v3s-done li small{font-size:11.5px;color:#8a7a68;font-weight:700}
+.v3s-dbtns{display:flex;gap:8px}.v3s-dbtns .v3d-btn{flex:1;position:static;transform:none;width:auto}
+.v3r-new{position:absolute;left:0;top:0;white-space:nowrap;font-size:12.5px;font-weight:900;color:#fff;background:linear-gradient(90deg,#ff9e6d,#ff7fa6);padding:4px 11px;border-radius:999px;box-shadow:0 3px 10px rgba(255,120,120,.4);pointer-events:none;animation:v3dBeat 1.4s ease infinite}
+.v3r-spot{position:absolute;left:0;top:0;white-space:nowrap;font-size:11.5px;font-weight:900;color:#5a3c00;background:#ffd34d;padding:3px 9px;border-radius:999px;pointer-events:none}

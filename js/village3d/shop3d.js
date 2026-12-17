@@ -1,28 +1,22 @@
 /* 3D 실내⑤ 상점 — #shop3d · #demo-shop3d
    줄무늬 차양 가게 안, 카운터 뒤 점박이 씰룩 점원, 진열대의 스크래처·물고기 쿠션·씰룩 인형(기본 도형).
-   상품에 다가가면 살짝 떠오르며 이름표, 카운터에 다가가면 '보리 성향 맞춤 추천' 카드 3개 + 찜하기. 결제 없음. */
+   상품에 다가가면 살짝 떠오르며 이름표, 카운터에 다가가면 '보리 성향 맞춤 추천' 카드 3개 + 찜하기.
+   카드 하나를 골라 '데려가기'(결제 없음, 시연용) → 점원이 건네줌 → 확인 카드 → "우리 집에 가 보기"(#myroom3d 에 놓여 있음). */
 import * as THREE from '../../lib/three/three.module.min.js';
-import { registerScene, walkTo, faceTo, placeTag } from './village3d.js';
+import { registerScene, walkTo, faceTo, placeTag, setLook, fadeTo, sparkle, demoScene, api } from './village3d.js';
 import { makeSeal, animateSeal } from './characters.js';
+import { ITEMS, makeGood } from './goods3d.js';
 import { box, cyl, sphere, sign, room, div, mat } from './kit3d.js';
 
 /* ---- 자동 재생 시간 설정 (ms) ---- */
-const DEMO = { intro: 1300, item: 2400, counter: 6000, heart: 900, outro: 2200 };   // 약 12초
+const DEMO = { intro: 1000, item: 1500, counter: 6000, look: 1100, heart: 700, hand: 1700, done: 2300 };   // 상점 약 13초 + 내 방 놓기·사용 약 7초 ≈ 20초
 
 const COUNTER = { x: 0, z: -2.3 };
 const COUNTER_FRONT = { x: 1.0, z: -1.05 };              // 카운터 오른쪽 앞 (점원이 가려지지 않게)
-const ITEMS = {
-  scratcher: { name: '씰룩 스크래처', emo: '🐾', why: '박박 긁기 좋아하는 아이에게' },
-  fish: { name: '물고기 쿠션', emo: '🐟', why: '꼭 끌어안고 자는 아이에게' },
-  doll: { name: '씰룩 인형', emo: '🤍', why: '씰룩을 보면 고개를 갸웃하는 보리에게' },
-  yarn: { name: '털실 공', emo: '🧶', why: '굴리며 노는 아이에게' },
-  hammock: { name: '창가 해먹', emo: '☀️', why: '창가를 좋아하는 보리에게' },
-  rod: { name: '깃털 낚싯대', emo: '🎣', why: '밤에 우다다하는 보리에게' },
-  tent: { name: '숨숨집 텐트', emo: '⛺', why: '낯가림 있는 보리에게' },
-  bed: { name: '구름 방석', emo: '☁️', why: '꿀잠 자는 보리에게' }
-};
 /* 성향(입구에서 고른 답) → 추천 상품 */
 const BY_TRAIT = { '창가를 좋아해요': 'hammock', '이불 속이 좋아요': 'tent', '높은 곳이 좋아요': 'scratcher', '밤에 우다다': 'rod', '밤엔 꿀잠': 'bed', '낯가림 있어요': 'tent', '먼저 다가가요': 'yarn' };
+
+function josa(w) { const c = w.charCodeAt(w.length - 1) - 0xac00; return c >= 0 && c % 28 ? '을' : '를'; }
 
 function build(V) {
   const scene = new THREE.Scene();
@@ -71,34 +65,8 @@ function build(V) {
     const tag = div('v3s-tag', '<i>' + ITEMS[id].emo + '</i>' + ITEMS[id].name, layer);
     goods.push({ id, g, x, z, tag, lift: 0 });
   }
-  good('scratcher', -2.5, -0.1, g => {                                       // 씰룩 스크래처
-    const b = sphere(g, 0.32, '#f2efe8', 0, 0.25, 0); b.scale.set(0.85, 0.75, 1.35);
-    sphere(g, 0.22, '#f2efe8', 0, 0.38, 0.36);
-    [-1, 1].forEach(s => sphere(g, 0.035, '#1f2533', s * 0.08, 0.42, 0.55));
-    [-0.1, 0.08].forEach(z => { const r = cyl(g, 0.3, 0.3, 0.06, 14, '#d8b98a', 0, 0.25, z); r.rotation.x = Math.PI / 2; });
-  });
-  good('fish', -2.5, 1.9, g => {                                             // 물고기 쿠션
-    const b = sphere(g, 0.36, '#ffb36b', 0, 0.3, 0); b.scale.set(0.55, 0.75, 1.3);
-    const t = new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.42, 4), mat('#ff8f7d')); t.position.set(0, 0.3, -0.58); t.rotation.x = -Math.PI / 2; t.scale.z = 0.4; t.castShadow = true; g.add(t);
-    [-1, 1].forEach(s => sphere(g, 0.045, '#1f2533', s * 0.17, 0.38, 0.28));
-    [0, 0.18].forEach(z => { const st = cyl(g, 0.36, 0.36, 0.05, 14, '#ffe08a', 0, 0.3, z - 0.05); st.rotation.x = Math.PI / 2; st.scale.set(0.56, 1, 0.78); });
-  });
-  good('doll', 2.5, -0.1, g => {                                             // 씰룩 인형
-    const s = makeSeal(); s.scale.setScalar(0.36); s.position.y = -0.03; s.rotation.y = -0.4; g.add(s);
-  });
-  good('yarn', 2.5, 1.9, g => {
-    sphere(g, 0.3, '#ff9fb6', 0, 0.3, 0);
-    const r = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.025, 6, 24), mat('#ffffff')); r.position.y = 0.3; r.rotation.y = 0.6; g.add(r);
-    const r2 = r.clone(); r2.rotation.set(1.2, 0, 0.4); g.add(r2);
-  });
-  good('hammock', -0.9, 2.9, g => {
-    [-0.4, 0.4].forEach(x => cyl(g, 0.04, 0.04, 0.6, 6, '#a87449', x, 0.3, 0));
-    const h = new THREE.Mesh(new THREE.TorusGeometry(0.36, 0.07, 8, 16, Math.PI), mat('#9fd9e8')); h.rotation.z = Math.PI; h.position.y = 0.5; h.castShadow = true; g.add(h);
-  });
-  good('rod', 0.9, 2.9, g => {
-    const st = cyl(g, 0.03, 0.03, 0.9, 6, '#c49a6c', 0, 0.45, 0); st.rotation.z = 0.5;
-    ['#c8a8ff', '#ffd36e', '#7ccfc5'].forEach((c, i) => { const f = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.3, 5), mat(c)); f.position.set(0.32 + i * 0.05, 0.12 + i * 0.05, i * 0.05 - 0.05); f.rotation.z = Math.PI; g.add(f); });
-  });
+  [['scratcher', -2.5, -0.1], ['fish', -2.5, 1.9], ['doll', 2.5, -0.1], ['yarn', 2.5, 1.9], ['hammock', -0.9, 2.9], ['rod', 0.9, 2.9]]
+    .forEach(([id, x, z]) => good(id, x, z, g => g.add(makeGood(id))));
 
   /* ---- UI ---- */
   const ui = div('v3d-ui v3s');
@@ -107,7 +75,8 @@ function build(V) {
   const clerkActor = { bubble: null };
   ui.insertAdjacentHTML('beforeend',
     '<div class="v3d-hint v3s-hint">상품 가까이 가 보고, 카운터에서 추천을 받아요</div>' +
-    '<div class="v3s-panel" hidden></div>');
+    '<div class="v3s-panel" hidden></div>' +
+    '<div class="v3s-done" hidden></div>');
   const panel = ui.querySelector('.v3s-panel'), hint = ui.querySelector('.v3s-hint');
   const wished = new Set();
   let atCounter = false;
@@ -117,17 +86,29 @@ function build(V) {
     setTimeout(() => { if (clerkActor.bubble === b) { b.remove(); clerkActor.bubble = null; } }, ms || 2600);
   }
   function picks() {
-    const out = [];
+    const out = ['scratcher'];                              // 기본 추천: 물범 스크래처 (데려가기 시연용)
     (V.look.traits || []).forEach(t => { const id = BY_TRAIT[t]; if (id && out.indexOf(id) < 0) out.push(id); });
     if (V.look.tilt && out.indexOf('doll') < 0) out.unshift('doll');
     ['doll', 'fish', 'yarn'].forEach(id => { if (out.indexOf(id) < 0) out.push(id); });
     return out.slice(0, 3);
   }
+  let sel = 'scratcher', handing = null;
   function openPanel() {
     const ids = picks();
+    if (ids.indexOf(sel) < 0) sel = ids[0];
+    done.hidden = true;
     panel.innerHTML = '<div class="v3s-head"><b>보리 성향 맞춤 추천</b><small>' + (V.look.tag ? '태그 ' + V.look.tag + ' · ' : '') + '결제 없음 · 시연용</small></div>' +
-      '<div class="v3s-cards">' + ids.map(id => '<div class="v3s-card"><span class="v3s-emo">' + ITEMS[id].emo + '</span><b>' + ITEMS[id].name + '</b><small>' + ITEMS[id].why + '</small>' +
-        '<button type="button" data-w="' + id + '"' + (wished.has(id) ? ' class="on"' : '') + '>' + (wished.has(id) ? '♥ 찜했어요' : '♡ 찜하기') + '</button></div>').join('') + '</div>';
+      '<div class="v3s-cards">' + ids.map(id => '<div class="v3s-card' + (id === sel ? ' sel' : '') + '" data-c="' + id + '"><span class="v3s-emo">' + ITEMS[id].emo + '</span><b>' + ITEMS[id].name + '</b><small>' + ITEMS[id].why + '</small>' +
+        '<button type="button" data-w="' + id + '"' + (wished.has(id) ? ' class="on"' : '') + '>' + (wished.has(id) ? '♥ 찜했어요' : '♡ 찜하기') + '</button></div>').join('') + '</div>' +
+      '<button type="button" class="v3d-btn v3s-take"></button>';
+    const take = panel.querySelector('.v3s-take');
+    const label = () => { take.innerHTML = '🛍️ <b>' + ITEMS[sel].name + '</b> 데려가기'; };
+    label();
+    take.addEventListener('click', () => takeHome(sel));
+    panel.querySelectorAll('[data-c]').forEach(c => c.addEventListener('click', e => {
+      if (e.target.closest('[data-w]')) return;
+      sel = c.dataset.c; panel.querySelectorAll('[data-c]').forEach(x => x.classList.toggle('sel', x === c)); label();
+    }));
     panel.querySelectorAll('[data-w]').forEach(b => b.addEventListener('click', () => {
       const id = b.dataset.w;
       if (wished.has(id)) wished.delete(id); else wished.add(id);
@@ -138,12 +119,44 @@ function build(V) {
     V.camFocus = new THREE.Vector3(0.2, 0, COUNTER.z + 3.4); V.camZoom = 0.86;
     say('어서 오세요~ 보리 맞춤 추천이에요!', 2600);
   }
-  function closePanel() { panel.hidden = true; V.camFocus = null; V.camZoom = 1; }
+  function closePanel() { panel.hidden = true; done.hidden = true; V.camFocus = null; V.camZoom = 1; }
+
+  /* ---- 데려가기: 점원이 건네줌 → 확인 카드 ---- */
+  const done = ui.querySelector('.v3s-done');
+  function takeHome(id) {
+    if (handing) return;
+    panel.hidden = true;
+    const g = makeGood(id); g.scale.setScalar(0.9); scene.add(g);
+    const from = new THREE.Vector3(clerk.position.x + 0.2, 1.6, clerk.position.z + 0.5);
+    g.position.copy(from);
+    handing = { g, id, k: 0, from };
+    clerk.userData.hop = 1;
+    say('여기 있어요~ 🎁 잘 써 주세요!', 2200);
+  }
+  function handed(id) {
+    setLook({ bought: id, boughtSpot: -1 });                    // 마을 속 우리 집에 놓임 (방 상태에 저장)
+    sparkle(V.bori, 1.4, 12);
+    V.say('우와, 내 거야!', 1500);
+    done.innerHTML = '<div class="v3s-dhead"><span class="v3s-emo">' + ITEMS[id].emo + '</span><b>' + ITEMS[id].name + josa(ITEMS[id].name) + ' 데려왔어요</b></div>' +
+      '<ul><li><i>🏠</i>마을 속 우리 집에 놓였어요</li><li><i>📦</i>실물은 우리 집으로 배송돼요 <small>(일부 상품)</small></li></ul>' +
+      '<div class="v3s-dbtns"><button type="button" class="v3d-btn ghost v3s-more">계속 구경하기</button><button type="button" class="v3d-btn mint v3s-home">🏠 우리 집에 가 보기</button></div>';
+    done.hidden = false;
+    done.querySelector('.v3s-home').addEventListener('click', () => { if (!V.demoOn) fadeTo('myroom3d'); });
+    done.querySelector('.v3s-more').addEventListener('click', () => { done.hidden = true; panel.hidden = false; });
+  }
 
   let greet = 1.5;
   ext.push({
     update(dt, t) {
       animateSeal(clerk, dt, t);
+      if (clerk.userData.hop > 0) { clerk.userData.hop = Math.max(0, clerk.userData.hop - dt * 1.6); clerk.position.y = 0.55 + Math.abs(Math.sin(clerk.userData.hop * Math.PI * 2)) * 0.18; }
+      if (handing) {                                          // 점원 → 보리에게 둥실 건네기
+        const h = handing; h.k = Math.min(1, h.k + dt / 1.1);
+        const to = V.bori.position, k = h.k, e = k * k * (3 - 2 * k);
+        h.g.position.set(h.from.x + (to.x - h.from.x) * e, h.from.y + (1.0 - h.from.y) * e + Math.sin(k * Math.PI) * 0.6, h.from.z + (to.z - h.from.z) * e);
+        h.g.rotation.y += dt * 4;
+        if (k >= 1) { scene.remove(h.g); handing = null; handed(h.id); }
+      }
       const b = V.bori.position;
       goods.forEach(o => {                                    // 가까이 가면 살짝 떠오르며 이름표
         const near = Math.hypot(b.x - o.x, b.z - o.z) < 1.75;
@@ -177,28 +190,37 @@ function build(V) {
     cam: { dist: 8.6, h: 7.6, ahead: 1.6, lookY: 0.9, fov: 55, yaw: Math.PI, follow: false, clampX: [-1.0, 1.0], clampZ: [-1.2, 1.6] },
     bound(x, z) { return [Math.max(-3.4, Math.min(3.4, x)), Math.max(-1.25, Math.min(3.6, z))]; },
     spawn: { x: 0, z: 3.3, ry: Math.PI },
-    onEnter() { atCounter = false; closePanel(); hint.classList.remove('gone'); greet = 1.2; },
+    onEnter() { atCounter = false; closePanel(); hint.classList.remove('gone'); greet = 1.2; if (handing) { scene.remove(handing.g); handing = null; } },
     goCounter(done) { walkTo(COUNTER_FRONT.x, COUNTER_FRONT.z, done); },
-    goods, panel, clerk
+    goods, panel, done, clerk, takeHome
   };
 }
 
-/* 자동 재생: 상품 구경(떠오르는 이름표) → 카운터 → 맞춤 추천 카드 → 찜하기 (약 12초) */
+/* 자동 재생: 상품 구경 → 카운터 맞춤 추천 → 물범 스크래처 고르기·찜 → 데려가기 → 확인 카드
+   → "우리 집에 가 보기" → 내 방에 놓기 → 보리가 사용 (약 20초) */
 async function demo(T, ctx) {
   T.caption('줄무늬 차양 아래, 씰룩 상점');
   if (!await T.wait(DEMO.intro)) return;
   T.caption('');
-  const fish = ctx.goods.find(g => g.id === 'fish');
-  await T.walk(fish.x + 1.15, fish.z + 0.2, 5000);
+  const sc = ctx.goods.find(g => g.id === 'scratcher');
+  await T.walk(sc.x + 1.15, sc.z + 0.2, 5000);
   if (!await T.wait(DEMO.item)) return;
   T.tapAt(ctx.clerk, 1.0);
   await Promise.race([new Promise(r => ctx.goCounter(r)), T.wait(DEMO.counter)]);
-  if (!await T.wait(1200)) return;
-  const hearts = ctx.panel.querySelectorAll('[data-w]');
-  if (hearts[0]) T.tapEl(hearts[0]);
+  if (!await T.wait(DEMO.look)) return;
+  const card = ctx.panel.querySelector('[data-c="scratcher"]');
+  if (card) T.tapEl(card);
   if (!await T.wait(DEMO.heart)) return;
-  if (hearts[1]) T.tapEl(hearts[1]);
-  if (!await T.wait(DEMO.outro)) return;
+  const heart = ctx.panel.querySelector('[data-w="scratcher"]');
+  if (heart) T.tapEl(heart);
+  if (!await T.wait(DEMO.heart)) return;
+  T.tapEl(ctx.panel.querySelector('.v3s-take'));
+  if (!await T.wait(DEMO.hand)) return;
+  if (!await T.wait(DEMO.done)) return;
+  T.press(ctx.done.querySelector('.v3s-home'));
+  const V = api();
+  V.roomMode = 'place';                                      // 내 방: 데려온 물건 놓기·사용만
+  await demoScene('room', T);
 }
 
 registerScene({ id: 'shop', routes: ['shop3d', 'demo-shop3d'], title: '씰룩 상점', tip: '상품 가까이 가 봐요', back: { place: 'shop' }, build, demo });
