@@ -145,3 +145,38 @@
 .v3d .v3g-sheet p{font-size:12px!important}
 .v3d .v3r-letter p{font-size:14px!important;line-height:1.5!important}
 .v3d.demo .v3d-ui .v3d-hint{display:none}
+
+/* 입구 */
+.v3e-panel{position:absolute;left:0;right:0;bottom:0;z-index:6;padding:14px 16px 20px;border-radius:24px 24px 0 0;background:#fffaf3;box-shadow:0 -10px 30px rgba(20,30,50,.22);animation:v3dSheet .3s ease}
+.v3e-head{display:flex;align-items:center;gap:8px}
+.v3e-head b{font-size:16.5px;color:#26344f}
+.v3e-steps{display:flex;gap:4px}
+.v3e-steps i{width:18px;height:6px;border-radius:9px;background:#eadfd2}
+.v3e-steps i.on{background:#ff8f7d}
+.v3d .v3e-panel p{margin:4px 0 10px;font-size:12.5px!important;color:#8a7a68;font-weight:700}
+.v3e-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.v3e-grid button{padding:0;border:0;background:none;border-radius:12px;cursor:pointer;transition:transform .15s}
+.v3e-grid button.on{transform:scale(.92);box-shadow:0 0 0 3px #ff8f7d;border-radius:12px}
+.v3e-load{height:10px;margin:14px 0 6px;border-radius:9px;background:#f1e6dc;overflow:hidden}
+.v3e-load i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffb36b,#ff8f7d);border-radius:9px;animation:v3dLoad 1s linear forwards}
+.v3e-load.slow i{animation-duration:1.4s}
+.v3e-q{margin-top:10px}
+.v3e-q small{display:block;font-size:12.5px;font-weight:800;color:#6b7a93;margin-bottom:5px}
+.v3e-q div{display:flex;flex-wrap:wrap;gap:6px}
+.v3e-q button{height:36px;padding:0 12px;border:2px solid #eadfd2;border-radius:999px;background:#fff;color:#26344f;font-size:13.5px;font-weight:800;cursor:pointer}
+.v3e-q button.on{border-color:#ff8f7d;background:#fff0ec;color:#e0604c}
+.v3e-make{display:block;width:100%;margin-top:14px}
+.v3e-make:disabled{opacity:.45}
+.v3d .v3e-panel .v3e-fine{font-size:11px!important;text-align:center;margin-top:8px}
+.v3e-card{position:relative;padding:14px 14px 10px;border-radius:18px;background:linear-gradient(140deg,#fff,#fff3c4);border:2px solid #ffd34d;text-align:center;animation:v3dCardPop2 .5s cubic-bezier(.3,1.5,.5,1)}
+@keyframes v3dCardPop2{from{transform:scale(.6);opacity:0}}
+.v3e-no{display:inline-block;font-size:20px;font-weight:900;color:#5a3c00;background:#ffd34d;padding:3px 12px;border-radius:10px}
+.v3e-card b{display:block;margin-top:6px;font-size:20px;color:#26344f}
+.v3d .v3e-card p{margin:4px 0 8px;font-size:14px!important;color:#3a4257;font-weight:800}
+.v3e-traits{display:flex;flex-wrap:wrap;gap:5px;justify-content:center}
+.v3e-traits i{font-style:normal;font-size:11.5px;font-weight:800;color:#2b7f79;background:#e3f6f4;padding:3px 8px;border-radius:999px}
+.v3e-card small{display:block;margin-top:8px;font-size:10.5px;font-weight:700;color:#8a7a68}
+.v3e-go{display:block;width:100%;margin-top:12px;height:50px}
+.v3e-redo{display:block;margin:8px auto 0;border:0;background:none;color:#8a7a68;font-size:12.5px;font-weight:800;text-decoration:underline;cursor:pointer}
+.v3e-tagfly{position:absolute;top:0;z-index:9;transform:translate(-50%,-140px) scale(1.6);font-size:16px;font-weight:900;color:#5a3c00;background:#ffd34d;padding:4px 10px;border-radius:10px;box-shadow:0 0 18px rgba(255,211,77,.95);animation:v3dTagDrop .9s cubic-bezier(.4,1.4,.6,1) forwards;pointer-events:none}
+@keyframes v3dTagDrop{to{transform:translate(-50%,calc(var(--y) - 24px)) scale(1);opacity:.2}}

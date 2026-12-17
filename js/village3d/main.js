@@ -5,5 +5,6 @@ import './npcs3d.js';
 import './demo3d.js';
 import './theater3d.js';
 import './room3d.js';
+import './entrance3d.js';
 
 start();
