@@ -64,9 +64,11 @@ onInit(V => {
 
     /* ③ 극장 앞까지 걷기 (도착하면 다음) */
     const theater = V.places.find(p => p.id === 'theater');
+    V.speed = 3.4;                                  // 녹화용으로 조금 천천히 (전체 약 16초)
     V.arriveLoose = true;                           // 혹시 막혀도 멈추지 않고 다음으로
     await Promise.race([new Promise(r => walkTo(theater.entry.x, theater.entry.z, r)), new Promise(r => setTimeout(r, 14000))]);
     V.arriveLoose = false;
+    V.speed = 4.2;
     if (id !== run) return;
 
     /* ④ 들어가기 */
@@ -85,6 +87,6 @@ onInit(V => {
 
   onOpen(route => {
     if (route === 'demo-village3d') V.startDemo();
-    else { run++; el.classList.remove('demo'); V.input = true; V.camOverride = null; setCaption(''); el.querySelector('.v3d-tip').textContent = '탭한 곳으로 걸어가요'; }
+    else { run++; V.speed = 4.2; el.classList.remove('demo'); V.input = true; V.camOverride = null; setCaption(''); el.querySelector('.v3d-tip').textContent = '탭한 곳으로 걸어가요'; }
   });
 });
