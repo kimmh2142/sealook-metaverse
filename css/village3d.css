@@ -180,3 +180,22 @@
 .v3e-redo{display:block;margin:8px auto 0;border:0;background:none;color:#8a7a68;font-size:12.5px;font-weight:800;text-decoration:underline;cursor:pointer}
 .v3e-tagfly{position:absolute;top:0;z-index:9;transform:translate(-50%,-140px) scale(1.6);font-size:16px;font-weight:900;color:#5a3c00;background:#ffd34d;padding:4px 10px;border-radius:10px;box-shadow:0 0 18px rgba(255,211,77,.95);animation:v3dTagDrop .9s cubic-bezier(.4,1.4,.6,1) forwards;pointer-events:none}
 @keyframes v3dTagDrop{to{transform:translate(-50%,calc(var(--y) - 24px)) scale(1);opacity:.2}}
+
+/* 상점 */
+.v3s-tag{position:absolute;left:0;top:0;display:flex;align-items:center;gap:4px;white-space:nowrap;font-size:13px;font-weight:900;color:#26344f;background:#fff;padding:4px 10px 4px 7px;border-radius:999px;box-shadow:0 3px 10px rgba(30,50,80,.2);transition:opacity .25s;pointer-events:none;z-index:2}
+.v3s-tag i{font-style:normal;font-size:15px}
+.v3s-tag:not(.on){opacity:0!important}
+.v3s-panel{position:absolute;left:0;right:0;bottom:0;z-index:6;padding:14px 12px 20px;border-radius:24px 24px 0 0;background:#fffaf3;box-shadow:0 -10px 30px rgba(20,30,50,.22);animation:v3dSheet .3s ease}
+.v3s-head{display:flex;align-items:baseline;justify-content:space-between;padding:0 4px 10px}
+.v3s-head b{font-size:16.5px;color:#26344f}
+.v3s-head small{font-size:11px;font-weight:700;color:#8a7a68}
+.v3s-cards{display:flex;gap:8px}
+.v3s-card{flex:1;display:flex;flex-direction:column;align-items:center;text-align:center;padding:10px 6px;border-radius:16px;background:#fff;box-shadow:0 3px 10px rgba(30,50,80,.1);animation:v3dCardPop2 .45s cubic-bezier(.3,1.5,.5,1) backwards}
+.v3s-card:nth-child(2){animation-delay:.08s}.v3s-card:nth-child(3){animation-delay:.16s}
+.v3s-emo{font-size:30px;width:54px;height:54px;display:grid;place-items:center;border-radius:16px;background:#fff1e6}
+.v3s-card b{margin-top:6px;font-size:13.5px;color:#26344f}
+.v3s-card small{margin:3px 0 8px;font-size:10.5px;font-weight:700;color:#8a7a68;line-height:1.35;min-height:28px}
+.v3s-card button{height:32px;width:100%;border:2px solid #ffb4a8;border-radius:999px;background:#fff;color:#e0604c;font-size:12.5px;font-weight:900;cursor:pointer}
+.v3s-card button.on{background:#ff8f7d;border-color:#ff8f7d;color:#fff}
+.v3s-card button.beat{animation:v3dBeat .45s ease}
+@keyframes v3dBeat{40%{transform:scale(1.15)}}
