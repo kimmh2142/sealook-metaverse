@@ -8,7 +8,7 @@ import { onInit } from './village3d.js';
 
 /* ---- 시간 설정 ---- */
 const ORBIT_SEC = 7;          // 단독 재생: 광장 한 바퀴 (초)
-const ORBIT_SEC_ALL = 4.5;    // #demo-all 안: 광장 한 바퀴 (초)
+const ORBIT_SEC_ALL = 3.5;    // #demo-all 안: 광장 한 바퀴 (초)
 const WALK_SPEED = 3.4;       // 녹화용 걷기 속도 (평소 4.2)
 
 onInit(V => {

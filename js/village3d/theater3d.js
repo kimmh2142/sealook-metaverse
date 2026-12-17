@@ -8,7 +8,7 @@ import { makeCat, animateCat, setPose } from './characters.js';
 import { box, cyl, sphere, baseScene, sea, canvasTex, div, nameTag, bubble, mat } from './kit3d.js';
 
 /* ---- 자동 재생 시간 설정 (ms) ---- */
-const DEMO = { intro: 1600, sit: 7000, between: 650, cheer: 2600, tab: 1800, outro: 1800 };
+const DEMO = { intro: 1200, sit: 7000, between: 600, cheer: 2200, tab: 1600, outro: 1300 };
 
 const SCREEN = { w: 6.4, h: 3.6, y: 3.0, z: -7 };
 const CUSHIONS = [                     // [x, z, 색, 앉은 이웃]
