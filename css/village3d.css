@@ -144,3 +144,4 @@
 .v3d .v3g-big{font-size:22px!important;line-height:1.35!important}
 .v3d .v3g-sheet p{font-size:12px!important}
 .v3d .v3r-letter p{font-size:14px!important;line-height:1.5!important}
+.v3d.demo .v3d-ui .v3d-hint{display:none}
