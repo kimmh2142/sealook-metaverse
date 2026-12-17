@@ -194,7 +194,7 @@ export function switchTo(id, r) {
   V.el.querySelector('.v3d-back').textContent = def.back ? '← 마을' : '← 지도';
   V.camera.fov = ctx.cam.fov || 52; V.camera.updateProjectionMatrix();
   /* 공통 초기화 */
-  V.target = null; V.path = []; V.keys = {}; V.onArrive = null; V.camOverride = null; V.camZoom = 1; V.camFocus = null;
+  V.target = null; V.path = []; V.keys = {}; V.onArrive = null; V.camOverride = null; V.camZoom = 1; V.camFocus = null; V.hideBoriTag = false; ctx.tip = null;
   V.lift = 0; V.liftCur = 0; V.speed = 4.2; V.arriveLoose = false;
   setPose(V.bori, null); V.bori.userData.tilt = 0;
   V.marker.material.opacity = 0;
@@ -360,8 +360,9 @@ export function faceTo(x, z) { V.heading = Math.atan2(x - V.bori.position.x, z -
 function camGoal(out, look) {
   const c = V.S.cam, z = V.camZoom || 1;
   const f = V.camFocus || V.bori.position;
-  const ax = c.clampX ? Math.max(c.clampX[0], Math.min(c.clampX[1], f.x)) : f.x;
-  const az = c.clampZ ? Math.max(c.clampZ[0], Math.min(c.clampZ[1], f.z)) : f.z;
+  const free = z < 0.95 && !V.camFocus;              // 가까이 보기(특징 강조) 중엔 보리를 화면 가운데로
+  const ax = c.clampX && !free ? Math.max(c.clampX[0], Math.min(c.clampX[1], f.x)) : f.x;
+  const az = c.clampZ && !free ? Math.max(c.clampZ[0], Math.min(c.clampZ[1], f.z)) : f.z;
   const ahead = c.ahead * z, fy = V.camFocus ? f.y : 0;
   look.set(ax + Math.sin(V.camYaw) * ahead, fy + c.lookY, az + Math.cos(V.camYaw) * ahead);
   out.set(ax - Math.sin(V.camYaw) * c.dist * z, fy + c.lookY + (c.h - c.lookY) * z, az - Math.cos(V.camYaw) * c.dist * z);
@@ -416,7 +417,7 @@ function updateBoriTag() {
   if (!boriTag) return;
   boriTag.innerHTML = '보리' + (V.look.tag ? ' <span class="v3d-tagno">' + V.look.tag + '</span>' : '');
 }
-function boriHeadH() { const p = V.bori.userData.pose; return p === 'belly' ? 1.45 : p === 'lie' ? 1.95 : 2.4; }
+function boriHeadH() { const p = V.bori.userData.pose; return p === 'belly' ? 1.7 : p === 'lie' ? 1.95 : 2.4; }
 function say(text, ms) {
   if (V.boriBubble) V.boriBubble.remove();
   const b = document.createElement('div');
@@ -485,7 +486,8 @@ function frame(now) {
   if (V.shadowFrames > 0) { V.shadowFrames--; V.renderer.shadowMap.needsUpdate = true; }   // 열린 직후 몇 프레임만 그림자 계산
   V.renderer.render(S.scene, V.camera);
   for (const ext of S.ext) ext.afterRender && ext.afterRender();
-  placeTag(boriTag, V.bori, boriHeadH(), 0);
+  boriTag.hidden = !!V.hideBoriTag;
+  if (!V.hideBoriTag) placeTag(boriTag, V.bori, boriHeadH(), 0);
   if (V.boriBubble) placeTag(V.boriBubble, V.bori, boriHeadH(), 24);
 }
 
@@ -509,6 +511,12 @@ function demoTools(id, chained) {
     wait: ms => new Promise(r => setTimeout(() => r(alive()), ms)),
     tap: tapFx,
     tapEl: el => { if (alive()) tapEl(el); },
+    press(el) {                                     // 누르는 모습만 (클릭은 하지 않음)
+      if (!alive() || !el) return;
+      const a = el.getBoundingClientRect(), b = V.el.getBoundingClientRect(), s = b.width / (V.el.offsetWidth || b.width);
+      tapFx((a.left + a.width / 2 - b.left) / s, (a.top + a.height / 2 - b.top) / s);
+      el.classList.add('v3d-pressed'); setTimeout(() => el.classList.remove('v3d-pressed'), 180);
+    },
     say, caption,
     /* 땅을 누르는 것처럼 보이게 한 뒤 걸어감 (도착을 기다림, 너무 오래 걸리면 넘어감) */
     walk(x, z, maxMs, onArrive) {
@@ -568,7 +576,7 @@ function sync() {
     runSceneDemo(info.id, T).then(() => {
       if (!T.alive()) return;
       V.demoOn = false; V.input = true; V.el.classList.remove('demo');
-      V.el.querySelector('.v3d-tip').textContent = V.S.def.tip || '';
+      V.el.querySelector('.v3d-tip').textContent = V.S.tip || V.S.def.tip || '';
     });
   }
 }

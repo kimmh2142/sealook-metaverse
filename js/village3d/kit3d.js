@@ -121,7 +121,7 @@ export function bubble(layer, actor, text, ms) {
 }
 /* 샘플 사진 자리 (assets/samples/ 에 사진이 없어서 그림 자리만) */
 export const SAMPLES = [
-  { emo: '🪟', cap: '창가 낮잠', bg: '#ffe7c2' },
+  { emo: '☀️', cap: '창가 낮잠', bg: '#ffe7c2' },
   { emo: '🐾', cap: '꼬리 클로즈업', bg: '#ffd8cc' },
   { emo: '🙃', cap: '배 뒤집고 잠', bg: '#e6dcff' },
   { emo: '👀', cap: '눈 클로즈업', bg: '#d9f3d0' },

@@ -99,9 +99,9 @@ export function makeCat(c) {
   /* 꼬리 줄무늬 3개 (기록에서 '발견'되면 보임) */
   const tailStripes = new THREE.Group();
   tailStripes.visible = false;
-  const tsm = mat(c.stripe || '#c96a2a');
+  const tsm = mat(c.tailStripe || '#9c4a16');
   [0.42, 0.62, 0.82].forEach(t => {
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.088, 0.034, 6, 16), tsm);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.09, 0.042, 6, 16), tsm);
     ring.position.copy(tailCurve.getPoint(t));
     ring.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), tailCurve.getTangent(t));
     tailStripes.add(ring);
@@ -142,7 +142,7 @@ const POSES = {
   stand: { rx: 0, rz: 0, px: 0, py: 0, pz: 0 },
   sit: { rx: -0.42, rz: 0, px: 0, py: 0.02, pz: -0.12 },
   lie: { rx: 0.06, rz: 0, px: 0, py: -0.2, pz: 0 },
-  belly: { rx: -0.2, rz: 2.55, px: 0.5, py: 1.0, pz: 0 }
+  belly: { rx: -1.45, rz: 0.22, px: 0, py: 0.62, pz: 0.62 }   // 뒤로 벌러덩: 배·얼굴이 하늘을 봄
 };
 export function setPose(cat, pose) { cat.userData.pose = pose || null; }
 /* 고양이 외형 상태(보리) 반영: { stripes, eyes, tag } */
