@@ -3,7 +3,9 @@
 import * as THREE from '../../lib/three/three.module.min.js';
 import { mat } from './characters.js';
 import { colliders } from './world.js';
-import { onInit, onOpen, walkTo, toScreen } from './village3d.js';
+import { onInit, onOpen, walkTo, toScreen, fadeTo, snap, api } from './village3d.js';
+/* 3D 실내가 있는 장소는 그쪽으로, 나머지(쉼터·별빛 언덕)는 기존 2D 화면으로 */
+const INDOOR = { theater: 'theater3d', shop: 'shop3d', home: 'myroom3d' };
 
 export const PLACES = [
   { id: 'theater', name: '극장', emoji: '🎬', x: 0, z: -14.5, enter: '🎬 극장 들어가기' },
@@ -227,14 +229,7 @@ onInit(V => {
   function goPlace(p) { walkTo(p.entry.x, p.entry.z); }
   let near = null;
   enterBtn.addEventListener('click', () => { if (near) enter(near); });
-  function enter(p) {
-    V.input = false;
-    V.el.querySelector('.v3d-fade').classList.add('on');
-    setTimeout(() => {
-      location.hash = p.id;
-      setTimeout(() => { V.el.querySelector('.v3d-fade').classList.remove('on'); V.input = true; }, 300);
-    }, 450);
-  }
+  function enter(p) { fadeTo(INDOOR[p.id] || p.id); }
   V.places = PLACES; V.enterPlace = enter; V.goPlace = goPlace;
 
   const sp = { x: 0, y: 0, visible: false };
@@ -294,4 +289,15 @@ onInit(V => {
   });
 });
 
-onOpen(() => {});
+/* 실내에서 "← 마을"로 나오면 그 장소 입구 앞에, 광장을 보고 서 있음 */
+onOpen(() => {
+  const V = api();
+  let from = '';
+  try { from = sessionStorage.getItem('sealook.v3d.from') || ''; sessionStorage.removeItem('sealook.v3d.from'); } catch (e) {}
+  const p = PLACES.find(q => q.id === from);
+  if (!p || V.demoOn) return;
+  const yaw = Math.atan2(-p.x, -p.z);
+  V.bori.position.set(p.entry.x + Math.sin(yaw) * 0.8, 0, p.entry.z + Math.cos(yaw) * 0.8);
+  V.heading = yaw;
+  snap();
+});

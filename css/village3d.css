@@ -37,3 +37,35 @@
 .v3d-label.edge{font-size:12.5px;padding:4px 9px 4px 7px}
 .v3d-label.edge::after{display:none}
 .v3d.demo .v3d-label.edge{visibility:hidden}
+
+/* ===== 실내 장면 공통 (극장·내 방·입구·상점) ===== */
+.v3d-me{position:absolute;inset:0;z-index:4;pointer-events:none}
+.v3d-labels[hidden],.v3d-ui[hidden]{display:none}
+.v3d:not([data-scene="village"]) .v3d-enter,.v3d:not([data-scene="village"]) > .v3d-hint{display:none!important}
+.v3d-ui{position:absolute;inset:0;z-index:5;pointer-events:none}
+.v3d-ui > *{pointer-events:auto}
+.v3d-ui > .v3d-labels{pointer-events:none;z-index:0}
+.v3d-ui .v3d-hint{bottom:112px}
+.v3d-tagno{display:inline-block;margin-left:3px;padding:0 5px;border-radius:5px;background:#ffd34d;color:#5a3c00;font-weight:900;animation:v3dTagGlow 2.2s ease-in-out infinite}
+@keyframes v3dTagGlow{50%{box-shadow:0 0 8px 2px rgba(255,211,77,.85)}}
+.v3d-tap{position:absolute;z-index:9;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;border:3px solid rgba(255,255,255,.95);background:rgba(255,143,125,.35);box-shadow:0 0 0 2px rgba(255,143,125,.5);pointer-events:none;animation:v3dTap .7s ease-out forwards}
+@keyframes v3dTap{0%{transform:scale(.4);opacity:1}60%{opacity:.9}100%{transform:scale(1.5);opacity:0}}
+.v3d-pressed{transform:scale(.92)!important;filter:brightness(.95)}
+.v3d-spark{position:absolute;left:0;top:0;font-size:18px;pointer-events:none;transform:translate(-50%,-50%);animation:v3dSpark 1.2s ease-out forwards;text-shadow:0 0 6px rgba(255,230,120,.9)}
+@keyframes v3dSpark{0%{transform:translate(-50%,-50%) scale(.3);opacity:0}25%{opacity:1}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1.1);opacity:0}}
+.v3d-react{position:absolute;left:0;top:0;font-size:30px;pointer-events:none;will-change:transform;filter:drop-shadow(0 3px 4px rgba(0,0,0,.18))}
+.v3d-btn{height:44px;padding:0 16px;border:0;border-radius:14px;background:#ff8f7d;color:#fff;font-size:15px;font-weight:900;cursor:pointer;box-shadow:0 4px 0 #e0705f;white-space:nowrap}
+.v3d-btn.ghost{background:#fff;color:#26344f;box-shadow:0 3px 0 #d9e2ee}
+.v3d-btn.mint{background:#2fb5ad;box-shadow:0 4px 0 #23948d}
+
+/* 극장 */
+.v3t-tabs{position:absolute;left:12px;right:12px;top:108px;display:flex;gap:6px;justify-content:center}
+.v3t-tabs button{flex:1;height:34px;border:0;border-radius:12px;background:rgba(255,255,255,.8);color:#53607a;font-size:13.5px;font-weight:800;cursor:pointer}
+.v3t-tabs button.on{background:#2d3a6b;color:#fff}
+.v3t-info{position:absolute;left:12px;right:12px;top:148px;display:flex;gap:6px;justify-content:center;pointer-events:none}
+.v3t-info span{font-size:12px;font-weight:800;color:#26344f;background:rgba(255,255,255,.85);padding:4px 9px;border-radius:999px}
+.v3t-bar{position:absolute;left:10px;right:10px;bottom:34px;display:flex;gap:6px}
+.v3t-bar button{flex:1;height:62px;border:0;border-radius:16px;background:rgba(255,255,255,.94);box-shadow:0 4px 12px rgba(30,50,80,.18);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;transition:transform .12s}
+.v3t-bar i{font-style:normal;font-size:23px;line-height:1}
+.v3t-bar span{font-size:11.5px;font-weight:800;color:#26344f}
+.v3t-bar button:active{transform:scale(.92)}

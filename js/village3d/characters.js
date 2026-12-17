@@ -28,9 +28,13 @@ function blob(root, r) {
 /* 고양이: { body, belly, ear, stripe, scarf } 색 */
 export function makeCat(c) {
   const root = new THREE.Group();      // 위치·방향
+  const rig = new THREE.Group();       // 자세(앉기·눕기·배 뒤집기)
+  root.add(rig);
   const bod = new THREE.Group();       // 통통 튀기·숨쉬기
-  root.add(bod);
+  rig.add(bod);
   const fur = mat(c.body), belly = mat(c.belly || '#fff6ea'), pink = mat('#ff9fb0'), dark = mat('#2a2230');
+  const eyeMat = c.ownEyes ? new THREE.MeshStandardMaterial({ color: '#2a2230', roughness: 0.5 }) : dark;   // 보리: 눈 색이 바뀔 수 있음
+  const eyes = [];
 
   const body = mesh(new THREE.SphereGeometry(0.55, 20, 14), fur, 0, 0.62, -0.05);
   body.scale.set(1, 0.92, 1.12);
@@ -54,8 +58,8 @@ export function makeCat(c) {
     const inner = mesh(inGeo, pink, s * 0.3, 0.42, 0.06);
     inner.rotation.z = -s * 0.32; inner.rotation.y = Math.PI / 4;
     head.add(inner);
-    const eye = mesh(new THREE.SphereGeometry(0.075, 12, 10), dark, s * 0.19, 0.05, 0.47);
-    head.add(eye);
+    const eye = mesh(new THREE.SphereGeometry(0.075, 12, 10), eyeMat, s * 0.19, 0.05, 0.47);
+    head.add(eye); eyes.push(eye);
     const shine = new THREE.Mesh(new THREE.SphereGeometry(0.025, 8, 6), mat('#ffffff', { emissive: '#ffffff', emissiveIntensity: 0.6 }));
     shine.position.set(s * 0.19 + 0.025, 0.08, 0.535);
     head.add(shine);
@@ -79,7 +83,7 @@ export function makeCat(c) {
   const legs = [[-0.24, 0.32], [0.24, 0.32], [-0.24, -0.34], [0.24, -0.34]].map(([x, z]) => {
     const l = mesh(legGeo, fur, x, 0.13, z);
     l.scale.set(1, 0.8, 1.2);
-    root.add(l);
+    rig.add(l);
     return l;
   });
 
@@ -92,6 +96,17 @@ export function makeCat(c) {
   const tailMesh = mesh(new THREE.TubeGeometry(tailCurve, 16, 0.085, 8), fur, 0, -0.55, 0.6);
   tail.add(tailMesh);
   bod.add(tail);
+  /* 꼬리 줄무늬 3개 (기록에서 '발견'되면 보임) */
+  const tailStripes = new THREE.Group();
+  tailStripes.visible = false;
+  const tsm = mat(c.stripe || '#c96a2a');
+  [0.42, 0.62, 0.82].forEach(t => {
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.088, 0.034, 6, 16), tsm);
+    ring.position.copy(tailCurve.getPoint(t));
+    ring.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), tailCurve.getTangent(t));
+    tailStripes.add(ring);
+  });
+  tailMesh.add(tailStripes);
 
   if (c.scarf) {                       // 목도리
     const sc = mat(c.scarf);
@@ -107,13 +122,48 @@ export function makeCat(c) {
     bod.add(st);
   }
 
-  root.userData = { bod, head, tail, legs, phase: Math.random() * 6, walk: 0, shadow: blob(root, 0.75) };
+  /* 태그 펜던트 (입구에서 태그 번호를 받으면 보임) */
+  const pendant = new THREE.Group();
+  pendant.visible = false;
+  const disc = mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.045, 18), mat('#ffd34d', { emissive: '#ffb800', emissiveIntensity: 0.35, metalness: 0.3, roughness: 0.4 }), 0, 0, 0);
+  disc.rotation.x = Math.PI / 2;
+  pendant.add(disc);
+  pendant.add(mesh(new THREE.TorusGeometry(0.04, 0.012, 6, 10), mat('#d9a400'), 0, 0.14, 0));
+  pendant.position.set(-0.14, 0.74, 0.5); pendant.rotation.x = 0.2;
+  bod.add(pendant);
+
+  root.userData = { rig, bod, head, tail, legs, eyes, eyeMat, tailStripes, pendant, tailMesh, pose: null, tilt: 0, tiltCur: 0, phase: Math.random() * 6, walk: 0, shadow: blob(root, 0.75) };
   return root;
 }
 
 /* 매 프레임: moving(0~1)에 따라 통통 튀기 / 숨쉬기 */
+/* 자세: null(서기) · sit · lie(식빵) · belly(배 뒤집기) */
+const POSES = {
+  stand: { rx: 0, rz: 0, px: 0, py: 0, pz: 0 },
+  sit: { rx: -0.42, rz: 0, px: 0, py: 0.02, pz: -0.12 },
+  lie: { rx: 0.06, rz: 0, px: 0, py: -0.2, pz: 0 },
+  belly: { rx: -0.2, rz: 2.55, px: 0.5, py: 1.0, pz: 0 }
+};
+export function setPose(cat, pose) { cat.userData.pose = pose || null; }
+/* 고양이 외형 상태(보리) 반영: { stripes, eyes, tag } */
+export function applyLook(cat, look) {
+  const u = cat.userData;
+  u.tailStripes.visible = !!look.stripes;
+  u.eyeMat.color.set(look.eyes ? '#86d94a' : '#2a2230');
+  u.eyeMat.emissive.set(look.eyes ? '#3f8a12' : '#000000');
+  u.eyeMat.emissiveIntensity = look.eyes ? 0.35 : 0;
+  u.pendant.visible = !!look.tag;
+}
+
 export function animateCat(cat, dt, moving, t) {
   const u = cat.userData;
+  if (moving > 0.05 && u.pose) u.pose = null;                       // 걷기 시작하면 일어남
+  const P = POSES[u.pose || 'stand'], kp = Math.min(1, dt * 6);
+  u.rig.rotation.x += (P.rx - u.rig.rotation.x) * kp;
+  u.rig.rotation.z += (P.rz - u.rig.rotation.z) * kp;
+  u.rig.position.x += (P.px - u.rig.position.x) * kp;
+  u.rig.position.y += (P.py - u.rig.position.y) * kp;
+  u.rig.position.z += (P.pz - u.rig.position.z) * kp;
   u.walk += (moving - u.walk) * Math.min(1, dt * 8);
   u.phase += dt * (6 + 8 * u.walk);
   const hop = Math.abs(Math.sin(u.phase)) * 0.26 * u.walk;
@@ -123,12 +173,14 @@ export function animateCat(cat, dt, moving, t) {
   const squash = u.walk > 0.1 ? 1 + Math.cos(u.phase * 2) * 0.05 * u.walk : 1 + breathe;
   u.bod.scale.set(1 / Math.sqrt(squash), squash, 1 / Math.sqrt(squash));
   u.tail.rotation.y = Math.sin(t * (u.walk > 0.1 ? 9 : 2)) * (0.25 + 0.2 * u.walk);
-  u.head.rotation.z = Math.sin(t * 1.3 + u.phase * 0.1) * 0.05 * (1 - u.walk);
+  u.tiltCur += ((u.tilt || 0) - u.tiltCur) * Math.min(1, dt * 7);                 // 고개 갸웃
+  u.head.rotation.z = Math.sin(t * 1.3 + u.phase * 0.1) * 0.05 * (1 - u.walk) + u.tiltCur * 0.45;
   u.legs.forEach((l, i) => { l.position.y = 0.13 + Math.max(0, Math.sin(u.phase + (i % 3 === 0 ? 0 : Math.PI))) * 0.12 * u.walk; });
+  if (u.pose === 'belly') u.legs.forEach((l, i) => { l.position.y = 0.13 + Math.sin(t * 2 + i) * 0.04; });
 }
 
 /* 바다표범(하얀 씰룩 느낌의 일반 바다표범): 누운 몸 + 큰 눈 */
-export function makeSeal() {
+export function makeSeal(o = {}) {
   const root = new THREE.Group();
   const bod = new THREE.Group();
   root.add(bod);
@@ -154,7 +206,24 @@ export function makeSeal() {
   const tail = mesh(new THREE.ConeGeometry(0.28, 0.5, 4), grey, 0, 0.35, -1.05);
   tail.rotation.x = -Math.PI / 2; tail.scale.set(1.4, 1, 0.4);
   bod.add(tail);
-  root.userData = { bod, phase: Math.random() * 6, shadow: blob(root, 1.0) };
+  if (o.spots) {                       // 점박이(상점 점원)
+    const sp = mat('#9aa6b8');
+    [[0.35, 0.95, -0.2, 0.16], [-0.42, 0.8, 0.25, 0.12], [0.2, 0.62, -0.75, 0.13], [-0.25, 1.05, -0.55, 0.1], [0.28, 1.42, 0.65, 0.08], [-0.3, 1.38, 0.82, 0.07]].forEach(([x, y, z, r]) => {
+      const d = mesh(new THREE.SphereGeometry(r, 10, 8), sp, x, y, z); d.scale.set(1, 0.5, 1); d.lookAt(0, 0.7, 0); bod.add(d);
+    });
+  }
+  if (o.hat) {                         // 모자(입구 안내원)
+    const hm = mat(o.hat);
+    bod.add(mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.06, 20), hm, 0, 1.52, 0.68));
+    bod.add(mesh(new THREE.CylinderGeometry(0.28, 0.3, 0.32, 20), hm, 0, 1.7, 0.68));
+    bod.add(mesh(new THREE.CylinderGeometry(0.305, 0.305, 0.08, 20), mat('#ffffff'), 0, 1.6, 0.68));
+  }
+  if (o.bow) {                         // 나비넥타이
+    const bm = mat(o.bow);
+    [-1, 1].forEach(s2 => { const w = mesh(new THREE.ConeGeometry(0.14, 0.26, 4), bm, s2 * 0.14, 0.72, 1.12); w.rotation.z = s2 * Math.PI / 2; bod.add(w); });
+    bod.add(mesh(new THREE.SphereGeometry(0.07, 8, 6), bm, 0, 0.72, 1.14));
+  }
+  root.userData = { bod, phase: Math.random() * 6, shadow: blob(root, 1.0), tailM: tail };
   return root;
 }
 export function animateSeal(seal, dt, t) {

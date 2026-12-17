@@ -49,7 +49,6 @@ onInit(V => {
     colliders.push({ x, z, r: 1.1 });
     actors.push({ kind: 'seal', obj: s, head: 2.1, bubble: null });
   });
-  const boriTag = tag('v3d-name me', '보리');
   V.npcs = actors;
 
   function say(a, text, ms) {
@@ -120,8 +119,6 @@ onInit(V => {
         if (a.name) place(a.name, a.obj, a.head, 0);
         if (a.bubble) place(a.bubble, a.obj, a.head, a.name ? 24 : 4);
       });
-      place(boriTag, V.bori, 2.4, 0);
-      if (V.boriBubble) place(V.boriBubble, V.bori, 2.4, 24);
     }
   });
 });
