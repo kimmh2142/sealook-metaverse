@@ -13,8 +13,16 @@ export function mat(color, opts = {}) {
 function mesh(geo, material, x = 0, y = 0, z = 0) {
   const m = new THREE.Mesh(geo, material);
   m.position.set(x, y, z);
-  m.castShadow = true;
-  return m;
+  return m;                            // 캐릭터는 실시간 그림자 대신 발밑 동그란 그림자(blob) 사용 → 휴대폰에서 가벼움
+}
+const blobGeo = new THREE.CircleGeometry(1, 28);
+const blobMat = new THREE.MeshBasicMaterial({ color: '#2c4a3a', transparent: true, opacity: 0.22, depthWrite: false });
+function blob(root, r) {
+  const b = new THREE.Mesh(blobGeo, blobMat);
+  b.rotation.x = -Math.PI / 2; b.position.y = 0.03; b.scale.setScalar(r);
+  b.renderOrder = -1;
+  root.add(b);
+  return b;
 }
 
 /* 고양이: { body, belly, ear, stripe, scarf } 색 */
@@ -99,7 +107,7 @@ export function makeCat(c) {
     bod.add(st);
   }
 
-  root.userData = { bod, head, tail, legs, phase: Math.random() * 6, walk: 0 };
+  root.userData = { bod, head, tail, legs, phase: Math.random() * 6, walk: 0, shadow: blob(root, 0.75) };
   return root;
 }
 
@@ -111,6 +119,7 @@ export function animateCat(cat, dt, moving, t) {
   const hop = Math.abs(Math.sin(u.phase)) * 0.26 * u.walk;
   const breathe = Math.sin(t * 2.2 + u.phase * 0) * 0.025 * (1 - u.walk);
   u.bod.position.y = hop;
+  u.shadow.scale.setScalar(0.75 * (1 - hop * 0.9));             // 뛰어오르면 그림자가 작아짐
   const squash = u.walk > 0.1 ? 1 + Math.cos(u.phase * 2) * 0.05 * u.walk : 1 + breathe;
   u.bod.scale.set(1 / Math.sqrt(squash), squash, 1 / Math.sqrt(squash));
   u.tail.rotation.y = Math.sin(t * (u.walk > 0.1 ? 9 : 2)) * (0.25 + 0.2 * u.walk);
@@ -145,12 +154,13 @@ export function makeSeal() {
   const tail = mesh(new THREE.ConeGeometry(0.28, 0.5, 4), grey, 0, 0.35, -1.05);
   tail.rotation.x = -Math.PI / 2; tail.scale.set(1.4, 1, 0.4);
   bod.add(tail);
-  root.userData = { bod, phase: Math.random() * 6 };
+  root.userData = { bod, phase: Math.random() * 6, shadow: blob(root, 1.0) };
   return root;
 }
 export function animateSeal(seal, dt, t) {
   const u = seal.userData;
   u.bod.position.y = 0.12 + Math.sin(t * 1.6 + u.phase) * 0.12;
+  u.shadow.scale.setScalar(1.0 - u.bod.position.y * 0.6);
   u.bod.rotation.z = Math.sin(t * 1.1 + u.phase) * 0.06;
   u.bod.rotation.x = Math.sin(t * 1.6 + u.phase + 1) * 0.04;
 }

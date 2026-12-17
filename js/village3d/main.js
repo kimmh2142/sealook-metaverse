@@ -2,5 +2,6 @@
 import { start } from './village3d.js';
 import './places3d.js';
 import './npcs3d.js';
+import './demo3d.js';
 
 start();

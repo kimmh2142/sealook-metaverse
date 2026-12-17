@@ -40,9 +40,9 @@ function init() {
     el.insertAdjacentHTML('beforeend', '<div class="v3d-err">이 기기에서는 3D 화면(WebGL)을 열 수 없어요.<br>지도 화면으로 둘러봐 주세요.</div>');
     return { el, broken: true };
   }
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.NeutralToneMapping;
   renderer.toneMappingExposure = 1.0;
@@ -57,7 +57,7 @@ function init() {
   const sun = new THREE.DirectionalLight('#fff0dc', 2.4);
   sun.position.set(14, 26, 12);
   sun.castShadow = true;
-  sun.shadow.mapSize.set(2048, 2048);
+  sun.shadow.mapSize.set(1024, 1024);
   Object.assign(sun.shadow.camera, { left: -30, right: 30, top: 30, bottom: -30, near: 1, far: 80 });
   sun.shadow.bias = -0.0006;
   sun.shadow.normalBias = 0.03;
@@ -84,7 +84,11 @@ function init() {
     ext: []                                 // 다음 단계(건물·NPC·자동 재생)가 붙는 자리: { update(dt,t) }
   };
   V = state;
+  window.__v3d = state;                    // 점검·녹화 확인용 (콘솔에서 상태 보기)
   listeners.init.forEach(fn => fn(V));
+  /* 건물·나무 그림자는 움직이지 않으니 한 번만 계산 (캐릭터는 발밑 그림자) */
+  renderer.shadowMap.autoUpdate = false;
+  renderer.shadowMap.needsUpdate = true;
   resize();
   new ResizeObserver(resize).observe(el);
   bindInput();
@@ -98,6 +102,7 @@ function resize() {
   V.renderer.setSize(w, h, false);
   V.camera.aspect = w / h;
   V.camera.updateProjectionMatrix();
+  V.shadowFrames = 3;
 }
 
 /* ---------------- 입력: 탭으로 걷기 + WASD/방향키 ---------------- */
@@ -152,7 +157,7 @@ function planPath(sx, sz, tx, tz) {
   for (let guard = 0; guard < 4; guard++) {
     let hit = null, ht = 1;
     for (const c of colliders) {
-      if (c.r < 1.2) continue;
+      if (c.r < 0.95) continue;
       const vx = tx - cx, vz = tz - cz, L2 = vx * vx + vz * vz || 1;
       const t = Math.max(0, Math.min(1, ((c.x - cx) * vx + (c.z - cz) * vz) / L2));
       const px = cx + vx * t, pz = cz + vz * t;
@@ -276,6 +281,7 @@ function frame(now) {
   V.island.update(V.t);
   for (const ext of V.ext) ext.update && ext.update(dt, V.t, moving);
   updateCamera(dt, moving);
+  if (V.shadowFrames > 0) { V.shadowFrames--; V.renderer.shadowMap.needsUpdate = true; }   // 열린 직후 몇 프레임만 그림자 계산
   V.renderer.render(V.scene, V.camera);
   for (const ext of V.ext) ext.afterRender && ext.afterRender();
 }
@@ -294,6 +300,7 @@ function sync() {
   updateChip(r);
   if (show && V && !V.broken) {
     V.keys = {};
+    V.shadowFrames = 3;
     listeners.open.forEach(fn => fn(r));
     if (!running) { running = true; last = performance.now(); requestAnimationFrame(frame); }
   } else running = false;

@@ -42,7 +42,7 @@ onInit(V => {
     actors.push({ kind: 'cat', obj: cat, name: tag('v3d-name', n.name), head: 2.35, target: null, wait: 1 + i * 1.3, heading: cat.rotation.y, stuck: 0, bubble: null });
   });
   /* 바다표범 2마리: 분수 옆에서 둥실 */
-  [[3.7, 2.2, 0.5], [-3.6, -2.0, -0.5]].forEach(([x, z, ry]) => {
+  [[-3.3, 2.6, 0.3], [-3.7, -2.1, -0.6]].forEach(([x, z, ry]) => {
     const s = makeSeal();
     s.position.set(x, 0, z); s.rotation.y = ry;
     V.scene.add(s);
@@ -67,7 +67,10 @@ onInit(V => {
     toScreen(head, sp);
     const d = V.camera.position.distanceTo(head);
     if (!sp.visible || d > 40) { el.style.opacity = 0; return; }
+    const hw = (el.offsetWidth || 60) / 2 + 6, W = V.el.clientWidth;
+    if (!el.classList.contains('v3d-bubble') && (sp.x < 0 || sp.x > W)) { el.style.opacity = 0; return; }   // 이름표는 화면 밖이면 숨김
     el.style.opacity = 1;
+    sp.x = Math.min(W - hw, Math.max(hw, sp.x));          // 화면 밖으로 잘리지 않게
     el.style.transform = 'translate(' + sp.x.toFixed(1) + 'px,' + (sp.y - (dy || 0)).toFixed(1) + 'px) translate(-50%,-100%)';
   }
 

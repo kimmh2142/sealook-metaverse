@@ -47,7 +47,7 @@ export function buildIsland(scene) {
   sand.receiveShadow = true;
 
   /* 바다: 잔잔한 물결 (꼭짓점을 매 프레임 조금씩 움직임) */
-  const seaGeo = new THREE.PlaneGeometry(220, 220, 70, 70);
+  const seaGeo = new THREE.PlaneGeometry(220, 220, 48, 48);
   seaGeo.rotateX(-Math.PI / 2);
   const sea = new THREE.Mesh(seaGeo, new THREE.MeshStandardMaterial({ color: '#7fd4ea', roughness: 0.35, metalness: 0.05, transparent: true, opacity: 0.92, flatShading: true }));
   sea.position.y = -0.62;
@@ -97,7 +97,6 @@ export function buildIsland(scene) {
         p[i + 1] = Math.sin(x * 0.18 + t * 0.9) * 0.09 + Math.cos(z * 0.15 + t * 0.7) * 0.09;
       }
       seaGeo.attributes.position.needsUpdate = true;
-      seaGeo.computeVertexNormals();
       foam.material.opacity = 0.4 + Math.sin(t * 1.2) * 0.18;
       foam.scale.setScalar(1 + Math.sin(t * 1.2) * 0.008);
       clouds.forEach(c => {
