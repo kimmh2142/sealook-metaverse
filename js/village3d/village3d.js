@@ -79,7 +79,7 @@ function init() {
   const state = {
     el, renderer, scene, camera, sun, island, bori, marker,
     target: null, keys: {}, heading: Math.PI, speed: 4.2,
-    camYaw: Math.PI, camDist: 12.5, camH: 10.5, camPos: new THREE.Vector3(), camLook: new THREE.Vector3(),
+    camYaw: Math.PI, camDist: 16, camH: 14, camPos: new THREE.Vector3(), camLook: new THREE.Vector3(),
     labels: [], onArrive: null, t: 0, demo: null, input: true,
     ext: []                                 // 다음 단계(건물·NPC·자동 재생)가 붙는 자리: { update(dt,t) }
   };
@@ -137,12 +137,39 @@ function keyDir(key) {
 export function walkTo(x, z, onArrive) {
   const r = Math.hypot(x, z);
   if (r > WALK_R) { x *= WALK_R / r; z *= WALK_R / r; }
-  V.target = new THREE.Vector3(x, 0, z);
+  V.path = planPath(V.bori.position.x, V.bori.position.z, x, z);
+  V.target = V.path.shift();
   V.onArrive = onArrive || null;
   V.marker.position.set(x, groundY(x, z) + 0.05, z);
   V.marker.material.opacity = 0.9;
   V.marker.scale.setScalar(1);
   hideHint();
+}
+/* 아주 단순한 길 찾기: 직선이 큰 장애물(분수·건물)을 지나가면 옆으로 돌아가는 중간 지점을 넣음 */
+function planPath(sx, sz, tx, tz) {
+  const pts = [];
+  let cx = sx, cz = sz;
+  for (let guard = 0; guard < 4; guard++) {
+    let hit = null, ht = 1;
+    for (const c of colliders) {
+      if (c.r < 1.2) continue;
+      const vx = tx - cx, vz = tz - cz, L2 = vx * vx + vz * vz || 1;
+      const t = Math.max(0, Math.min(1, ((c.x - cx) * vx + (c.z - cz) * vz) / L2));
+      const px = cx + vx * t, pz = cz + vz * t;
+      if (Math.hypot(px - c.x, pz - c.z) < c.r + 0.5 && t > 0.02 && t < 0.98 && t < ht) { hit = c; ht = t; }
+    }
+    if (!hit) break;
+    const vx = tx - cx, vz = tz - cz, L = Math.hypot(vx, vz) || 1;
+    let nx = -vz / L, nz = vx / L;                                   // 진행 방향의 옆
+    const px = cx + vx * ht, pz = cz + vz * ht;
+    if ((px - hit.x) * nx + (pz - hit.z) * nz < 0) { nx = -nx; nz = -nz; }
+    const off = hit.r + 1.3;
+    const wx = hit.x + nx * off, wz = hit.z + nz * off;
+    pts.push(new THREE.Vector3(wx, 0, wz));
+    cx = wx; cz = wz;
+  }
+  pts.push(new THREE.Vector3(tx, 0, tz));
+  return pts;
 }
 function hideHint() { const h = V.el.querySelector('.v3d-hint'); if (h) h.classList.add('gone'); }
 
@@ -159,7 +186,9 @@ function moveBori(dt) {
   } else if (V.target) {
     tmp.subVectors(V.target, b.position); tmp.y = 0;
     const d = tmp.length();
-    if (d < 0.25) {
+    if (d < 0.25 && V.path && V.path.length) {          // 돌아가는 길의 중간 지점 도착 → 다음 지점
+      V.target = V.path.shift();
+    } else if (d < 0.25) {
       V.target = null;
       const cb = V.onArrive; V.onArrive = null;
       if (cb) cb();
@@ -196,7 +225,7 @@ function moveBori(dt) {
 /* ---------------- 카메라: 보리 뒤 위쪽, 부드럽게 따라감 ---------------- */
 function camGoal(out, look) {
   const b = V.bori.position;
-  look.set(b.x + Math.sin(V.camYaw) * 3.2, b.y + 0.6, b.z + Math.cos(V.camYaw) * 3.2);   /* 보리보다 조금 앞을 봄 → 보리는 화면 아래쪽, 앞길이 보임 */
+  look.set(b.x + Math.sin(V.camYaw) * 4.5, b.y + 0.4, b.z + Math.cos(V.camYaw) * 4.5);   /* 보리보다 조금 앞을 봄 → 보리는 화면 아래쪽, 앞길이 보임 */
   out.set(b.x - Math.sin(V.camYaw) * V.camDist, b.y + V.camH, b.z - Math.cos(V.camYaw) * V.camDist);
 }
 function snapCamera() {
@@ -235,7 +264,7 @@ let last = 0;
 function frame(now) {
   if (!running) return;
   requestAnimationFrame(frame);
-  const dt = Math.min(0.05, (now - last) / 1000 || 0.016);
+  const dt = Math.min(0.1, (now - last) / 1000 || 0.016);
   last = now;
   V.t += dt;
   const moving = moveBori(dt);

@@ -34,3 +34,5 @@
 .v3d-err{position:absolute;inset:0;z-index:8;display:flex;align-items:center;justify-content:center;text-align:center;padding:30px;font-size:15px;font-weight:700;color:#26344f}
 /* 지도 화면에서 3D 마을로 가는 작은 진입 버튼 (지도 코드는 건드리지 않고 이 파일에서만 띄움) */
 .v3d-chip{position:absolute;right:12px;top:112px;z-index:50;display:flex;align-items:center;gap:5px;height:36px;padding:0 13px;border-radius:999px;background:#26344f;color:#fff;font-size:13px;font-weight:800;text-decoration:none;box-shadow:0 4px 12px rgba(20,30,60,.3)}
+.v3d-label.edge{font-size:12.5px;padding:4px 9px 4px 7px}
+.v3d-label.edge::after{display:none}
