@@ -99,9 +99,9 @@ export function makeCat(c) {
   /* 꼬리 줄무늬 3개 (기록에서 '발견'되면 보임) */
   const tailStripes = new THREE.Group();
   tailStripes.visible = false;
-  const tsm = mat(c.tailStripe || '#9c4a16');
+  const tsm = mat(c.tailStripe || '#8a3a10');
   [0.42, 0.62, 0.82].forEach(t => {
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.09, 0.042, 6, 16), tsm);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.092, 0.05, 6, 16), tsm);
     ring.position.copy(tailCurve.getPoint(t));
     ring.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), tailCurve.getTangent(t));
     tailStripes.add(ring);

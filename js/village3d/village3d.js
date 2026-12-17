@@ -17,7 +17,7 @@ let running = false;
 const LOOK_KEY = 'sealook.v3d.look';
 function defaultLook() { return { stripes: false, cushion: false, belly: false, eyes: false, tilt: false, tag: null, tagLine: '', traits: [] }; }
 function loadLook() {
-  try { return Object.assign(defaultLook(), JSON.parse(sessionStorage.getItem(LOOK_KEY)) || {}); } catch (e) { return defaultLook(); }
+  try { return Object.assign(defaultLook(), JSON.parse(sessionStorage.getItem(LOOK_KEY)) || {}, { eyes: false }); } catch (e) { return defaultLook(); }   // 눈 색 특징은 뺌(3차)
 }
 export function setLook(patch) {
   Object.assign(V.look, patch);

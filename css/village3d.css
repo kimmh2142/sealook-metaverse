@@ -199,3 +199,5 @@
 .v3s-card button.on{background:#ff8f7d;border-color:#ff8f7d;color:#fff}
 .v3s-card button.beat{animation:v3dBeat .45s ease}
 @keyframes v3dBeat{40%{transform:scale(1.15)}}
+/* 3차: 비교 장면 표시 */
+.v3g-mark{position:absolute;left:0;top:0;white-space:nowrap;font-size:11.5px;font-weight:900;color:#5a3c00;background:#ffd34d;padding:2px 8px;border-radius:8px;box-shadow:0 2px 6px rgba(0,0,0,.15);pointer-events:none;animation:v3dCard .5s ease}

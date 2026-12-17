@@ -9,7 +9,7 @@ import { makeCat, animateCat, setPose, applyLook } from './characters.js';
 import { box, cyl, sphere, canvasTex, div, mat, SAMPLES, sampleThumb } from './kit3d.js';
 
 /* ---- 자동 재생 시간 설정 (ms) ---- */
-const DEMO_GROW = { intro: 900, open: 400, pick: 380, upload: 500, analyze: 480, show: 1150, final: 2800 };   // 5번 × 약 3.2초 + 비교 ≈ 19.5초
+const DEMO_GROW = { intro: 900, open: 420, pick: 400, upload: 520, analyze: 500, show: 1300, final: 3200 };   // 4번 × 약 3.4초 + 비교 ≈ 17.5초
 const DEMO_ROOM = { intro: 1300, climb: 4200, frame: 1700, mail: 2200, season: 1700, deco: 2400 };            // 약 14초
 
 const W = 8, D = 8.4, H = 4, BACK = -D / 2;
@@ -18,14 +18,14 @@ const CUSHION = { x: -1.3, z: -3.25 };
 const TV = { x: 1.05, z: -3.75 };
 const DESK = { x: 3.35, z: -1.0 };
 const TOWER = { x: -3.0, z: -3.35, top: 1.95 };
-const GAUGE = [12, 26, 40, 54, 68, 80];
+const GAUGE = [12, 29, 46, 63, 80];                     // 기록 0~4개 → 고르게 80%까지
 const FEATURES = [
   { id: 'stripes', icon: '🟠', text: '꼬리에 줄무늬 3개', part: '꼬리' },
   { id: 'cushion', icon: '🌤️', text: '창가에서 자주 쉬어요', part: '창가 방석' },
   { id: 'belly', icon: '🙃', text: '배를 뒤집고 자요', part: '자는 자세' },
-  { id: 'eyes', icon: '👀', text: '눈 색이 연두빛', part: '눈 색' },
   { id: 'tilt', icon: '📺', text: '씰룩을 보면 고개를 갸웃', part: '고개 갸웃' }
 ];
+const NF = FEATURES.length;                              // 특징 4개 (눈 색은 3차에서 뺌)
 
 function build(V) {
   const scene = new THREE.Scene();
@@ -291,6 +291,8 @@ function build(V) {
   first.visible = false; scene.add(first);
   const firstTag = div('v3d-name v3g-cmp', '처음 보리 · 12%', layer); firstTag.hidden = true;
   const nowTag = div('v3d-name me v3g-cmp', '지금 보리 · 80%', layer); nowTag.hidden = true;
+  /* 비교 장면: 지금 보리의 달라진 곳 표시 */
+  let cmpCushion = null, cmpMarks = [];
   const focusRing = div('v3g-focus', '<span></span>', layer); focusRing.hidden = true;
   let focus = null, focusT = 0;
 
@@ -298,12 +300,12 @@ function build(V) {
   function renderGauge() {
     const n = doneCount();
     recs = Math.max(recs, n);
-    const pct = GAUGE[Math.min(n, 5)];
+    const pct = GAUGE[Math.min(n, NF)];
     $('.v3g-pct').textContent = pct + '%';
     $('.v3g-bar i').style.width = pct + '%';
     $('.v3g-n').textContent = '기록 ' + recs + '개';
     $('.v3g-chips').innerHTML = FEATURES.filter(f => V.look[f.id]).map(f => '<i title="' + f.text + '">' + f.icon + '</i>').join('');
-    $('.v3g-up').textContent = n >= 5 ? '✨ 처음 보리와 비교하기' : '📒 기록 올리기';
+    $('.v3g-up').textContent = n >= NF ? '✨ 처음 보리와 비교하기' : '📒 기록 올리기';
   }
   function showFocus(obj, h, label) {
     focus = { obj, h }; focusT = 1.9;
@@ -315,7 +317,7 @@ function build(V) {
 
   function openSheet() {
     if (busy) return;
-    if (doneCount() >= 5) { showCompare(); return; }
+    if (doneCount() >= NF) { showCompare(); return; }
     $('.v3g-sheet').hidden = false;
   }
   $('.v3g-up').addEventListener('click', openSheet);
@@ -323,7 +325,7 @@ function build(V) {
   ui.querySelectorAll('[data-s]').forEach(b => b.addEventListener('click', () => upload(b)));
 
   async function upload(btn, fast) {
-    if (busy || doneCount() >= 5) return;
+    if (busy || doneCount() >= NF) return;
     busy = true;
     const T = fast || { upload: 900, analyze: 850 };
     btn.classList.add('used');
@@ -342,14 +344,14 @@ function build(V) {
     st.hidden = true;
     const f = FEATURES[doneCount()];
     const card = $('.v3g-card');
-    card.innerHTML = '<small>발견한 특징 ' + (doneCount() + 1) + '/5</small><b><i>' + f.icon + '</i>' + f.text + '</b><span>→ 보리에게 옮기는 중 ✨</span>';
+    card.innerHTML = '<small>발견한 특징 ' + (doneCount() + 1) + '/' + NF + '</small><b><i>' + f.icon + '</i>' + f.text + '</b><span>→ 보리에게 옮기는 중 ✨</span>';
     card.hidden = false; card.classList.remove('pop'); void card.offsetWidth; card.classList.add('pop');
     await wait(260);
     applyFeature(f);
     renderGauge();
     busy = false;
     setTimeout(() => { if (!busy && card.innerHTML.indexOf(f.text) >= 0) card.hidden = true; }, 3400);
-    if (doneCount() >= 5 && !V.demoOn) setTimeout(() => { if (doneCount() >= 5) $('.v3g-up').classList.add('v3d-pulse'); }, 1200);
+    if (doneCount() >= NF && !V.demoOn) setTimeout(() => { if (doneCount() >= NF) $('.v3g-up').classList.add('v3d-pulse'); }, 1200);
   }
   const wait = ms => new Promise(r => setTimeout(r, ms));
 
@@ -377,10 +379,6 @@ function build(V) {
       V.camZoom = 0.6;
       showFocus(b, 0.9, '배 뒤집고 자기');
       sparkle(b, 1.0, 12);
-    } else if (f.id === 'eyes') {
-      setPose(b, 'sit'); face(0.15);                                 // 일어나 앉아 카메라 쪽을 봄
-      V.camZoom = 0.55;
-      setTimeout(() => { setLook({ eyes: true }); sparkle(b, 1.9, 12); showFocus(b.userData.head, 0.05, '연두빛 눈'); }, 380);
     } else if (f.id === 'tilt') {
       setLook({ tilt: true });
       tvOn = true;
@@ -398,13 +396,23 @@ function build(V) {
     $('.v3g-up').classList.remove('v3d-pulse');
     $('.v3g-card').hidden = true; focusRing.hidden = true; focus = null; focusT = 0;
     const b = V.bori;
-    V.target = null; V.lift = 0; b.userData.tilt = 0;
-    b.position.set(0.95, 0, 0.0); face(-0.35); setPose(b, null);
-    first.visible = true; first.position.set(-0.95, 0, 0.0); first.rotation.y = 0.35;
+    /* 지금 보리: 방석 위에 앉아, 꼬리 줄무늬가 보이게 비스듬히 + 고개 갸웃 / 처음 보리: 그냥 서 있음 */
+    if (!cmpCushion) {
+      cmpCushion = cushion.clone(); scene.add(cmpCushion);
+      cmpMarks = [['🟠 꼬리 줄무늬', 'tail'], ['📺 갸웃', 'head'], ['🌤️ 창가 방석', 'cushion']].map(([t, k]) => { const e = div('v3g-mark', t, layer); e.dataset.k = k; return e; });
+    }
+    V.target = null; tiltLoop = 0;
+    cmpCushion.visible = true; cmpCushion.position.set(0.95, 0, 0.05); cmpCushion.scale.setScalar(0.9);
+    b.position.set(0.95, 0, 0.05); V.lift = 0.24; V.liftCur = 0.24; face(-2.35); b.rotation.y = -2.35; setPose(b, null);   // 등을 비스듬히 → 꼬리 줄무늬·갸웃이 함께 보임
+    b.userData.tilt = 1;
+    first.visible = true; first.position.set(-1.0, 0, 0.1); first.rotation.y = 0.5;
     applyLook(first, { stripes: false, eyes: false, tag: V.look.tag });
+    first.userData.tilt = 0;
     sparkle(b, 1.4, 14);
     firstTag.hidden = false; nowTag.hidden = false;
-    V.camFocus = new THREE.Vector3(0, 0, -0.5); V.camZoom = 0.66;
+    nowTag.textContent = '지금 보리 · 80%';
+    cmpMarks.forEach(m => { m.hidden = false; });
+    V.camFocus = new THREE.Vector3(0, 0, -0.35); V.camZoom = 0.8;
     V.hideBoriTag = true; ui.classList.add('cmp');
     $('.v3g-final').hidden = false;
     $('.v3g-up').hidden = true;
@@ -412,6 +420,8 @@ function build(V) {
   }
   function hideCompare() {
     first.visible = false; firstTag.hidden = true; nowTag.hidden = true;
+    if (cmpCushion) cmpCushion.visible = false;
+    cmpMarks.forEach(m => { m.hidden = true; });
     $('.v3g-final').hidden = true; $('.v3g-up').hidden = false;
     V.camFocus = null; V.camZoom = 1; V.hideBoriTag = false; ui.classList.remove('cmp');
   }
@@ -461,7 +471,15 @@ function build(V) {
         toScreen(wp, sp);
         focusRing.style.transform = 'translate(' + sp.x.toFixed(1) + 'px,' + sp.y.toFixed(1) + 'px)';
       }
-      if (first.visible) { placeTag(firstTag, first, 2.15, 0); placeTag(nowTag, V.bori, 2.15, 0); }
+      if (first.visible) {
+        placeTag(firstTag, first, 2.15, 0); placeTag(nowTag, V.bori, 2.4, 0);
+        cmpMarks.forEach(m => {
+          const k = m.dataset.k;
+          if (k === 'tail') placeTag(m, V.bori.userData.tailStripes.children[2], 0.2, 0);
+          else if (k === 'head') placeTag(m, V.bori.userData.head, 0.62, 0);
+          else placeTag(m, cmpCushion, 0, -40);
+        });
+      }
     },
     pick(ray) {
       const hit = ray.intersectObjects(picks, false)[0];
@@ -522,10 +540,10 @@ async function growDemo(T, ctx) {
   T.caption('기록을 올릴수록 우리 아이를 닮아 가요');
   if (!await T.wait(D.intro)) return;
   T.caption('');
-  for (let i = 0; i < 5; i++) {
+  for (let i = 0; i < NF; i++) {
     T.press(ui.querySelector('.v3g-up')); ctx.openSheet();
     if (!await T.wait(D.open)) return;
-    const thumb = ui.querySelectorAll('[data-s]')[[1, 0, 2, 3, 4][i]];
+    const thumb = ui.querySelectorAll('[data-s]')[[1, 0, 2, 4][i]];
     T.press(thumb);
     if (!await T.wait(D.pick)) return;
     await ctx.upload(thumb, { upload: D.upload, analyze: D.analyze });

@@ -124,7 +124,7 @@ export const SAMPLES = [
   { emo: '☀️', cap: '창가 낮잠', bg: '#ffe7c2' },
   { emo: '🐾', cap: '꼬리 클로즈업', bg: '#ffd8cc' },
   { emo: '🙃', cap: '배 뒤집고 잠', bg: '#e6dcff' },
-  { emo: '👀', cap: '눈 클로즈업', bg: '#d9f3d0' },
+  { emo: '🐟', cap: '간식 타임', bg: '#d9f3d0' },
   { emo: '📺', cap: '씰룩 보는 중', bg: '#cfeaff' },
   { emo: '🧶', cap: '장난감 사냥', bg: '#ffe0ef' },
   { emo: '🥱', cap: '하품', bg: '#fff3c4' },
