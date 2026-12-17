@@ -9,7 +9,7 @@ import { makeCat, animateCat, setPose, applyLook } from './characters.js';
 import { box, cyl, sphere, canvasTex, div, mat, SAMPLES, sampleThumb } from './kit3d.js';
 
 /* ---- 자동 재생 시간 설정 (ms) ---- */
-const DEMO_GROW = { intro: 900, open: 450, pick: 420, upload: 560, analyze: 520, show: 1350, final: 3200 };   // 5번 × 약 3.3초 + 비교 ≈ 20초
+const DEMO_GROW = { intro: 900, open: 400, pick: 380, upload: 500, analyze: 480, show: 1150, final: 2800 };   // 5번 × 약 3.2초 + 비교 ≈ 19.5초
 const DEMO_ROOM = { intro: 1300, climb: 4200, frame: 1700, mail: 2200, season: 1700, deco: 2400 };            // 약 14초
 
 const W = 8, D = 8.4, H = 4, BACK = -D / 2;

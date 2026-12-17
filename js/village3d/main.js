@@ -7,5 +7,6 @@ import './theater3d.js';
 import './room3d.js';
 import './entrance3d.js';
 import './shop3d.js';
+import './demoall3d.js';
 
 start();

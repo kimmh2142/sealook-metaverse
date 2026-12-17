@@ -497,6 +497,8 @@ export function onInit(fn) { listeners.init.push(fn); }       // 마을 장면�
 export function onOpen(fn) { listeners.open.push(fn); }       // 마을 장면이 열릴 때
 export function api() { return V; }
 
+let runAllFn = null;
+export function onRunAll(fn) { runAllFn = fn; }          // #demo-all (demoall3d.js)
 function routeInfo(r) {
   if (r === 'demo-all') return { all: true };
   for (const id in SCENES) if (SCENES[id].routes.indexOf(r) >= 0) return { id, demo: r.indexOf('demo-') === 0 };
@@ -566,7 +568,7 @@ function sync() {
   V.input = !V.demoOn;
   if (!running) { running = true; last = performance.now(); requestAnimationFrame(frame); }
   if (info.all) {
-    if (V.runAll) V.runAll(demoTools(V.demoRun, true));
+    if (runAllFn) runAllFn(demoTools(V.demoRun, true));
     return;
   }
   switchTo(info.id, r);
