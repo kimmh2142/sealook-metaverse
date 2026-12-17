@@ -1,0 +1,4 @@
+.claude/
+
+# 원본 시안(대용량) — 사이트는 assets/web/ 축소본만 사용
+assets/*.png
