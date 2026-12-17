@@ -4,6 +4,9 @@
 
 ## 아침에 볼 순서
 
+> **3D 미리보기 주소(별도 저장소, main 과 무관)**: https://kimmh2142.github.io/sealook-metaverse-3d/#demo-village3d · 직접 걷기 `#village3d`
+> 이 브랜치를 `sealook-metaverse-3d` 저장소의 main 으로 올려 GitHub Pages 로 띄운 것입니다. 원래 주소(sealook-metaverse)는 그대로입니다. 갱신: `git push preview3d feature/village3d:main`
+
 1. 이 브랜치가 지금 체크아웃된 상태입니다. 로컬 서버(미리보기 서버, 포트 5173)를 켜고 PC 브라우저에서 엽니다.
    - 자동 재생(녹화용): http://localhost:5173/#demo-village3d
    - 직접 걸어 보기: http://localhost:5173/#village3d
