@@ -136,7 +136,9 @@ function init() {
   window.__v3d = V;                        // 점검·녹화 확인용 (콘솔에서 상태 보기)
   if (FROM_APP) {
     document.body.classList.add('sl-app');
-    if (!IN_FRAME) { el.classList.add('sl-iris-in'); irisCap('씰룩 마을로 들어가는 중…'); setTimeout(() => el.classList.remove('sl-iris-in'), 1600); }
+    if (!IN_FRAME) { el.classList.add('sl-iris-in'); irisCap('씰룩 마을로 들어가는 중…'); setTimeout(() => el.classList.remove('sl-iris-in'), 1600); V.introPending = true; }
+    /* 앱 화면 안(iframe)에서는 앱이 원형 전환을 시작할 때 알려 줌 → 그때 위에서 광장으로 내려옴 */
+    window.addEventListener('message', e => { if (e.origin === location.origin && e.data && e.data.sealook === 'iris') introCam(); });
   }
   applyLook(bori, V.look);
   buildBoriTag();
@@ -236,6 +238,31 @@ export function switchTo(id, r) {
   if (ctx.onEnter) ctx.onEnter(r);
   snap();
   V.shadowFrames = 3;
+  /* 앱에서 들어올 때: 위쪽 시점에서 한 번 미리 그려 둠 → 내려오는 카메라가 처음 보는 물체 준비(셰이더·텍스처)로 멈추지 않게 (미리 불러 둘 때 숨은 채로) */
+  if (FROM_APP && id === 'village' && !V.introWarm) {
+    V.introWarm = true;
+    V.camera.position.copy(INTRO_FROM); V.camera.lookAt(INTRO_LOOK);
+    V.renderer.compile(ctx.scene, V.camera); V.renderer.render(ctx.scene, V.camera);
+    snap();
+  }
+  if (V.introPending && id === 'village') { V.introPending = false; introCam(); }
+}
+
+/* 들어가는 카메라 (디자인 통일 3-5): 지도 일러스트처럼 높고 비스듬한 시점에서 시작해 1.5초 동안 광장 쪽 평소 시점으로 내려옴.
+   마을 장면에서만, 보리·자막·자동 재생 시간은 건드리지 않음(카메라만) */
+const INTRO_FROM = new THREE.Vector3(0, 34, 30), INTRO_LOOK = new THREE.Vector3(0, 0, -2);
+export function introCam(ms = 1500) {
+  if (!V.S || V.S.def.id !== 'village') return;
+  let el = 0;                                   // 실제로 그린 프레임 시간만 셈 (셰이더 준비로 멈춘 프레임은 1/30초까지만)
+  const fn = dt => {
+    if (dt > 0) el += Math.min(dt, 1 / 30) * 1000;     // 첫 프레임 dt 가 음수일 수 있음
+    const k = Math.min(1, el / ms), e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+    camGoal(goalPos, goalLook);
+    V.camPos.lerpVectors(INTRO_FROM, goalPos, e); V.camLook.lerpVectors(INTRO_LOOK, goalLook, e);
+    V.camera.position.copy(V.camPos); V.camera.lookAt(V.camLook);
+    if (k >= 1 && V.camOverride === fn) V.camOverride = null;
+  };
+  V.camOverride = fn; fn();
 }
 /* 보리·카메라를 지금 자리로 바로 맞춤 (장면 열 때) */
 export function snap() {

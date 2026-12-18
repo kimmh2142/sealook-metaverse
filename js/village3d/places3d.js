@@ -177,7 +177,7 @@ function buildPlaza(scene) {
   const ring = new THREE.Mesh(new THREE.RingGeometry(6.0, 6.6, 40), mat(C('place-40')));
   ring.rotation.x = -Math.PI / 2; ring.position.y = 0.125; ring.receiveShadow = true; g.add(ring);
   cyl(g, 2.5, 2.7, 0.6, 24, C('place-41'), 0, 0.36, 0);
-  const water = cyl(g, 2.2, 2.2, 0.1, 24, C('place-42'), 0, 0.62, 0, { transparent: true, opacity: 0.9, roughness: 0.2 }); water.castShadow = false;
+  const water = cyl(g, 2.2, 2.2, 0.1, 24, C('place-42'), 0, 0.65, 0, { transparent: true, opacity: 0.9, roughness: 0.2 }); water.castShadow = false;
   cyl(g, 0.35, 0.45, 1.6, 12, C('place-41'), 0, 1.3, 0);
   cyl(g, 1.1, 0.5, 0.35, 18, C('place-41'), 0, 2.15, 0);
   const top = cyl(g, 0.9, 0.9, 0.08, 18, C('place-42'), 0, 2.33, 0, { transparent: true, opacity: 0.9 }); top.castShadow = false;

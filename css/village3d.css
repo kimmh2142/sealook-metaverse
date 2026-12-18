@@ -439,7 +439,7 @@ body.sl-app #phone > .status{display:none}
 /* 하늘·오로라: 카메라가 마을을 내려다봐서 3D 하늘이 화면에 거의 안 들어옴 → 화면 위쪽에 하늘 띠를 얹고, 먼 바다는 같은 색 안개로 이어지게 */
 .v3d-sky{position:absolute;left:0;right:0;top:0;height:27%;z-index:1;pointer-events:none;overflow:hidden;
   background:linear-gradient(to bottom,var(--sl3-ill-sky-top),color-mix(in srgb,var(--sl3-ill-sky-mid) 75%,transparent) 55%,transparent)}
-.v3d-sky::before{content:'';position:absolute;inset:-20% -45% 25%;mix-blend-mode:screen;filter:blur(7px);
+.v3d-sky::before{content:'';position:absolute;inset:-20% -45% 25%;will-change:transform;   /* 흐림·섞기 없이 위치만 움직임 (iframe 전환 중 멈춤 방지) */
   background:radial-gradient(55% 20% at 28% 42%,color-mix(in srgb,var(--sl3-ill-aurora-1) 62%,transparent),transparent 70%),
     radial-gradient(48% 16% at 64% 30%,color-mix(in srgb,var(--sl3-ill-aurora-2) 48%,transparent),transparent 70%),
     radial-gradient(36% 13% at 50% 55%,color-mix(in srgb,var(--sl3-ill-aurora-1) 42%,transparent),transparent 70%);
