@@ -1,11 +1,11 @@
 # 발표 영상 틀: 참고 영상(준호 demoWide.mp4) 프레임 w05 를 바탕으로 1920x1080
 # 왼쪽: 손에 든 폰(사진) + 폰 화면에 앱 녹화 · 오른쪽: 남색 판(브랜드/챕터/제목/설명/아래 글/진행 표시)
-import math
+import math, os
 import numpy as np, cv2
 from PIL import Image, ImageDraw, ImageFont
 
 W, H, K = 1920, 1080, 1.5
-REF = __file__.rsplit('\\', 1)[0].rsplit('/', 1)[0] + '/ref/w05.png'
+REF = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ref_w05.png')   # 준호 demoWide.mp4 의 5초 프레임
 NAVY = (7, 31, 78)
 FONT = 'C:/Windows/Fonts/NotoSansKR-VF.ttf'
 QUAD = np.float32([[131.5, 65.5], [422.8, 43.3], [526, 668], [219, 694]]) * K   # TL TR BR BL (화면 영역)
