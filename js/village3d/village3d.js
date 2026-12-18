@@ -434,6 +434,25 @@ function say(text, ms) {
   V.el.querySelector('.v3d-me').appendChild(b); V.boriBubble = b;
   setTimeout(() => { if (V.boriBubble === b) { b.remove(); V.boriBubble = null; } }, ms || 2400);
 }
+/* 자막 자리: 기본은 아래 150px. 보리를 가리면 → 맨 아래(버튼이 없을 때) → 보리 머리 위 순서로 비켜 감 (모양은 같음) */
+const capHead = new THREE.Vector3(), capSp = { x: 0, y: 0 }, capSp2 = { x: 0, y: 0 };
+function placeCaption() {
+  const c = V.el.querySelector('.v3d-caption');
+  if (c.classList.contains('gone')) return;
+  const H = V.el.clientHeight, h = c.offsetHeight || 60;
+  capHead.copy(V.bori.position); capHead.y += boriHeadH() + 0.35; toScreen(capHead, capSp);
+  capHead.copy(V.bori.position); toScreen(capHead, capSp2);
+  const top = capSp.y - 8, bot = capSp2.y + 14;                    // 이름표부터 발끝까지
+  const hits = (y0, y1) => y1 > top && y0 < bot;
+  const blocked = (y0, y1) => [...V.el.querySelectorAll('.v3d-ui:not([hidden]) button, .v3d-ui:not([hidden]) .v3d-btn')].some(e => { if (!e.offsetParent) return false; const r = e.getBoundingClientRect(), b = V.el.getBoundingClientRect(), s = b.width / (V.el.offsetWidth || b.width); const ry0 = (r.top - b.top) / s, ry1 = (r.bottom - b.top) / s; return ry1 > y0 && ry0 < y1 && getComputedStyle(e).opacity !== '0'; });
+  let y = H - 150 - h;
+  if (hits(y, y + h)) {
+    const low = H - 34 - h;                                          // 맨 아래 (시연용 표시 위)
+    if (!hits(low, low + h) && !blocked(low, low + h)) y = low;
+    else y = Math.max(118, top - h - 10);
+  }
+  c.style.top = y.toFixed(0) + 'px'; c.style.bottom = 'auto';
+}
 function caption(text) {
   const c = V.el.querySelector('.v3d-caption');
   if (!text) { c.classList.add('gone'); return; }
@@ -498,6 +517,7 @@ function frame(now) {
   boriTag.hidden = !!V.hideBoriTag;
   if (!V.hideBoriTag) placeTag(boriTag, V.bori, boriHeadH(), 0);
   if (V.boriBubble) placeTag(V.boriBubble, V.bori, boriHeadH(), 24);
+  placeCaption();
 }
 
 /* ---------------- 열고 닫기 ---------------- */

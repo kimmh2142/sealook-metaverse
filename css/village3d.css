@@ -84,7 +84,7 @@
 .v3r-go{position:absolute;left:50%;bottom:34px;transform:translateX(-50%);height:54px;font-size:16px}
 .v3r-pop{position:absolute;inset:0;z-index:8;background:rgba(20,30,50,.35);display:flex;align-items:center;justify-content:center;padding:24px}
 .v3r-card{width:100%;max-width:330px;background:#fffaf3;border-radius:22px;padding:18px 16px 14px;box-shadow:0 14px 40px rgba(20,30,50,.3);animation:v3dCard .3s ease;text-align:center}
-@keyframes v3dCard{from{transform:scale(.85);opacity:0}}
+@keyframes v3dCard{from{transform:scale(.85)}}
 .v3r-card h4{margin:0 0 10px;font-size:17px;color:#26344f}
 .v3r-card .v3r-x{margin-top:12px;width:100%}
 .v3r-album{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
@@ -115,7 +115,7 @@
 @keyframes v3dLoad{to{width:100%}}
 .v3g-card{position:absolute;left:50%;top:206px;transform:translateX(-50%);width:276px;padding:11px 14px;border-radius:18px;background:#fff;box-shadow:0 8px 24px rgba(40,70,110,.22);text-align:center;border:2px solid #ffd34d}
 .v3g-card.pop{animation:v3dCardPop .45s cubic-bezier(.3,1.5,.5,1)}
-@keyframes v3dCardPop{from{transform:translateX(-50%) scale(.5);opacity:0}}
+@keyframes v3dCardPop{from{transform:translateX(-50%) scale(.5)}}
 .v3g-card small{display:block;font-size:11.5px;font-weight:800;color:#c79600}
 .v3g-card b{display:flex;align-items:center;justify-content:center;gap:6px;margin:3px 0 2px;font-size:17.5px;color:#26344f}
 .v3g-card b i{font-style:normal;font-size:22px}
@@ -169,7 +169,7 @@
 .v3e-make:disabled{opacity:.45}
 .v3d .v3e-panel .v3e-fine{font-size:11px!important;text-align:center;margin-top:8px}
 .v3e-card{position:relative;padding:14px 14px 10px;border-radius:18px;background:linear-gradient(140deg,#fff,#fff3c4);border:2px solid #ffd34d;text-align:center;animation:v3dCardPop2 .5s cubic-bezier(.3,1.5,.5,1)}
-@keyframes v3dCardPop2{from{transform:scale(.6);opacity:0}}
+@keyframes v3dCardPop2{from{transform:scale(.6)}}   /* 4차: 투명도 없이 (애니메이션이 멈춰도 카드가 보이게) */
 .v3e-no{display:inline-block;font-size:20px;font-weight:900;color:#5a3c00;background:#ffd34d;padding:3px 12px;border-radius:10px}
 .v3e-card b{display:block;margin-top:6px;font-size:20px;color:#26344f}
 .v3d .v3e-card p{margin:4px 0 8px;font-size:14px!important;color:#3a4257;font-weight:800}
@@ -190,8 +190,8 @@
 .v3s-head b{font-size:16.5px;color:#26344f}
 .v3s-head small{font-size:11px;font-weight:700;color:#8a7a68}
 .v3s-cards{display:flex;gap:8px}
-.v3s-card{flex:1;display:flex;flex-direction:column;align-items:center;text-align:center;padding:10px 6px;border-radius:16px;background:#fff;box-shadow:0 3px 10px rgba(30,50,80,.1);animation:v3dCardPop2 .45s cubic-bezier(.3,1.5,.5,1) backwards}
-.v3s-card:nth-child(2){animation-delay:.08s}.v3s-card:nth-child(3){animation-delay:.16s}
+.v3s-card{flex:1;display:flex;flex-direction:column;align-items:center;text-align:center;padding:10px 6px;border-radius:16px;background:#fff;box-shadow:0 3px 10px rgba(30,50,80,.1);animation:v3dCardPop2 .45s cubic-bezier(.3,1.5,.5,1)}
+
 .v3s-emo{font-size:30px;width:54px;height:54px;display:grid;place-items:center;border-radius:16px;background:#fff1e6}
 .v3s-card b{margin-top:6px;font-size:13.5px;color:#26344f}
 .v3s-card small{margin:3px 0 8px;font-size:10.5px;font-weight:700;color:#8a7a68;line-height:1.35;min-height:28px}
@@ -232,3 +232,4 @@
 .v3g-card b{margin:6px 0 0;font-size:23px;line-height:1.3;gap:8px}
 .v3g-card b i{font-size:27px}
 .v3g-status{width:250px}.v3g-status b{font-size:15px}
+.v3g-card{width:340px}.v3g-card b{word-break:keep-all;flex-wrap:wrap}
