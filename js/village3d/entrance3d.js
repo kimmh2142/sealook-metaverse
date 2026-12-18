@@ -3,12 +3,16 @@
    부스 앞에 가면: 사진 올리기(샘플) → 질문 3개 → 로딩 → 보리 머리 위로 "#0317" 태그가 반짝이며 달림 + 태그 카드.
    성향은 재미로 보는 것(진단 아님). 태그는 모든 장면의 보리에게 그대로 남음. */
 import * as THREE from '../../lib/three/three.module.min.js';
-import { registerScene, walkTo, faceTo, placeTag, toScreen, setLook, fadeTo, sparkle } from './village3d.js';
+import { registerScene, walkTo, faceTo, placeTag, toScreen, setLook, fadeTo, sparkle, api, snap } from './village3d.js';
 import { makeSeal, animateSeal } from './characters.js';
 import { box, cyl, sphere, sign, baseScene, sea, div, mat, SAMPLES, sampleThumb } from './kit3d.js';
 
 /* ---- 자동 재생 시간 설정 (ms) ---- */
 const DEMO = { intro: 1300, walk: 7000, pick: 650, upload: 1000, answer: 520, make: 450, loading: 1300, card: 2600 };   // 약 14초
+/* 5차: #demo-all 안에서는 약 10초 (보리가 부스 가까이에서 시작, 단계마다 조금씩 짧게) */
+const DEMO_ALL = { intro: 1000, walk: 2500, near: 2.6, look: 450, pick: 500, upload: 800, answer: 430, make: 400, loading: 1000, after: 500, card: 2000 };
+const DEMO_SOLO = DEMO;
+let DD = DEMO;
 
 const TAG = '#0317';
 const BOOTH = { x: 1.9, z: -3.2 };
@@ -123,7 +127,7 @@ function build(V) {
     b.classList.add('on');
     setTimeout(() => {
       show('upload');
-      setTimeout(() => { if (step === 'upload') { show('q'); say('어떤 아이인지 알려 주세요!', 2200); } }, V.demoOn ? DEMO.upload : 1100);
+      setTimeout(() => { if (step === 'upload') { show('q'); say('어떤 아이인지 알려 주세요!', 2200); } }, V.demoOn ? DD.upload : 1100);
     }, 250);
   }
   function makeTag() {
@@ -138,7 +142,7 @@ function build(V) {
         say('태그 ' + TAG + ' 완성! 🎉', 2600);
         show('card');
       });
-    }, V.demoOn ? DEMO.loading : 1500);
+    }, V.demoOn ? DD.loading : 1500);
   }
   /* 태그가 위에서 내려와 보리 머리 위에 달림 */
   function dropTag(done) {
@@ -204,28 +208,37 @@ function build(V) {
 
 /* 자동 재생: 선착장 → 부스 → 사진 → 질문 3개 → 태그가 달림 → 마을로 (약 14초) */
 async function demo(T, ctx) {
+  const DEMO = DD = T.chained ? DEMO_ALL : DEMO_SOLO;
+  if (T.chained) { api().bori.position.set(FRONT.x - 0.4, 0, FRONT.z + DEMO.near); snap(); }   // 걷는 거리 줄임
 
   setLook({ tag: null, tagLine: '', traits: [] });
+  T.mark('@start');
   T.caption('씰룩 마을 입구 · 선착장');
   if (!await T.wait(DEMO.intro)) return;
+  T.mark('안내');
   T.caption('');
   T.tapAt(ctx.booth, 1.2);
   await Promise.race([new Promise(r => ctx.walkToBooth(r)), T.wait(DEMO.walk)]);
   if (!T.alive()) return;
+  T.mark('부스까지 걷기');
   if (ctx.step !== 'photo') ctx.show('photo');
-  if (!await T.wait(900)) return;
+  if (!await T.wait(DEMO.look || 900)) return;
   const ph = ctx.panel.querySelector('[data-p="0"]');
   T.press(ph); ctx.pickPhoto(ph);
   if (!await T.wait(DEMO.pick + DEMO.upload)) return;
+  T.mark('사진 올리기');
   if (ctx.step !== 'q') ctx.show('q');
   for (const [q, a] of [[0, 0], [1, 0], [2, 0]]) {
     const b = ctx.panel.querySelector('[data-q="' + q + '"][data-a="' + a + '"]');
     T.tapEl(b);
     if (!await T.wait(DEMO.answer)) return;
   }
+  T.mark('질문 3개');
   T.tapEl(ctx.panel.querySelector('.v3e-make'));
-  if (!await T.wait(DEMO.make + DEMO.loading + 900)) return;
+  if (!await T.wait(DEMO.make + DEMO.loading + (DEMO.after || 900))) return;
+  T.mark('태그 만들기');
   if (!await T.wait(DEMO.card)) return;
+  T.mark('태그 카드');
   const go = ctx.panel.querySelector('.v3e-go');
   if (T.chained) { T.press(go); await T.wait(250); return; }
   T.tapEl(go);

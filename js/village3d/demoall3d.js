@@ -10,7 +10,9 @@ const ORDER = [
   { scene: 'village' },                // 광장 한 바퀴 → 극장 앞까지 걷기 (약 13초)
   { scene: 'theater' },                // 방석에 앉아 반응 (약 13초)
   { scene: 'shop' },                   // 맞춤 추천 → 데려가기 → 확인 카드 → (내 방으로) 놓기·사용 (약 20초, shop3d.js 안에서 내 방까지)
-  { scene: 'room', mode: 'grow' }      // 기록 4개 → 닮아 가는 보리 → 비교 (약 18초, 마지막)
+  { scene: 'room', mode: 'grow' },     // 기록 4개 → 닮아 가는 보리 → 비교 (약 28초)
+  { scene: 'room', mode: 'record' },   // 닮은 행동 → 영상으로 남기기 → 앨범 (약 10초)
+  { scene: 'room', mode: 'share' }     // 씰룩 스티커 붙여 스토리 공유 (약 12초, 마지막)
 ];
 
 onRunAll(async function (T) {
