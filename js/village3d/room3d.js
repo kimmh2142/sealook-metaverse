@@ -10,7 +10,15 @@ import { makeCat, animateCat, setPose, applyLook } from './characters.js';
 import { box, cyl, sphere, canvasTex, div, mat, SAMPLES, sampleThumb } from './kit3d.js';
 
 /* ---- 자동 재생 시간 설정 (ms) ---- */
-const DEMO_GROW = { intro: 900, open: 420, pick: 400, upload: 520, analyze: 500, show: 1300, final: 3200 };   // 4번 × 약 3.4초 + 비교 ≈ 17.5초
+/* 닮아 가기: 특징 하나마다 ① 올리기 → ② '발견한 특징' 카드 → ③ 카메라가 바뀌는 부위로 + 변화·반짝
+   시작 안내 3초 + 4개 × 약 5.3초 + 비교 4.2초 ≈ 28초 */
+const DEMO_GROW = {
+  intro: 3000,   // 시작 안내 자막
+  open: 250,     // '기록 올리기' 누름 → 사진 고르기 창
+  pick: 250,     // 사진 고르기
+  final: 4200    // 처음 보리 ↔ 지금 보리 비교 (최소 4초)
+};
+const GROW_STEP = { upload: 800, card: 2500, change: 1500 };   // ① 올리기 ② 특징 카드 유지 ③ 부위 강조 유지 (직접 할 때도 같음)
 /* 상점에서 이어지는 '놓기·사용' 구간 (15초 안쪽, 실제 약 11초) */
 const DEMO_PLACE = {
   intro: 2600,   // 카메라가 새 물건으로 다가감 + 자막 (2초 이상)
@@ -417,34 +425,32 @@ function build(V) {
   $('.v3g-close').addEventListener('click', () => { $('.v3g-sheet').hidden = true; });
   ui.querySelectorAll('[data-s]').forEach(b => b.addEventListener('click', () => upload(b)));
 
-  async function upload(btn, fast) {
+  async function upload(btn) {
     if (busy || doneCount() >= NF) return;
     busy = true;
-    const T = fast || { upload: 900, analyze: 850 };
+    const T = GROW_STEP;
     btn.classList.add('used');
     $('.v3g-sheet').hidden = true;
     $('.v3g-card').hidden = true;
     const st = $('.v3g-status');
-    st.querySelector('b').textContent = '기록을 올리는 중…';
+    st.querySelector('b').textContent = '📤 사진·영상을 올리는 중…';
     st.hidden = false; st.classList.remove('an'); void st.offsetWidth; st.classList.add('up');
     st.style.setProperty('--d', T.upload + 'ms');
-    await wait(T.upload);
+    await wait(T.upload);                                                  // ① 올리기
     recs++;
-    st.querySelector('b').textContent = '🔍 특징을 찾는 중…';
-    st.classList.remove('up'); void st.offsetWidth; st.classList.add('an');
-    st.style.setProperty('--d', T.analyze + 'ms');
-    await wait(T.analyze);
     st.hidden = true;
     const f = FEATURES[doneCount()];
     const card = $('.v3g-card');
-    card.innerHTML = '<small>발견한 특징 ' + (doneCount() + 1) + '/' + NF + '</small><b><i>' + f.icon + '</i>' + f.text + '</b><span>→ 보리에게 옮기는 중 ✨</span>';
+    card.innerHTML = '<small>올린 기록에서 찾았어요 · ' + (doneCount() + 1) + '/' + NF + '</small><b><i>' + f.icon + '</i>' + f.text + '</b>';
     card.hidden = false; card.classList.remove('pop'); void card.offsetWidth; card.classList.add('pop');
-    await wait(260);
-    applyFeature(f);
     renderGauge();
+    await wait(T.card);                                                    // ② 특징 카드 (읽히게)
+    card.hidden = true;
+    applyFeature(f);                                                       // ③ 카메라가 부위로 + 변화·반짝
+    renderGauge();
+    await wait(T.change);
     busy = false;
-    setTimeout(() => { if (!busy && card.innerHTML.indexOf(f.text) >= 0) card.hidden = true; }, 3400);
-    if (doneCount() >= NF && !V.demoOn) setTimeout(() => { if (doneCount() >= NF) $('.v3g-up').classList.add('v3d-pulse'); }, 1200);
+    if (doneCount() >= NF && !V.demoOn) setTimeout(() => { if (doneCount() >= NF) $('.v3g-up').classList.add('v3d-pulse'); }, 600);
   }
   const wait = ms => new Promise(r => setTimeout(r, ms));
 
@@ -659,20 +665,24 @@ function build(V) {
 async function growDemo(T, ctx) {
   const D = DEMO_GROW, ui = ctx.ui;
   ctx.resetGrow();
-  T.caption('기록을 올릴수록 우리 아이를 닮아 가요');
+  T.mark('@start');
+  T.caption('사진·영상을 올리면,<small>우리 아이의 특징이 캐릭터에 쌓여요</small>');
   if (!await T.wait(D.intro)) return;
   T.caption('');
+  T.mark('시작 안내');
   for (let i = 0; i < NF; i++) {
     T.press(ui.querySelector('.v3g-up')); ctx.openSheet();
     if (!await T.wait(D.open)) return;
     const thumb = ui.querySelectorAll('[data-s]')[[1, 0, 2, 4][i]];
     T.press(thumb);
     if (!await T.wait(D.pick)) return;
-    await ctx.upload(thumb, { upload: D.upload, analyze: D.analyze });
-    if (!T.alive() || !await T.wait(D.show)) return;
+    await ctx.upload(thumb);
+    if (!T.alive()) return;
+    T.mark('특징 ' + (i + 1));
   }
   T.press(ui.querySelector('.v3g-up')); ctx.showCompare();
   if (!await T.wait(D.final)) return;
+  T.mark('비교');
 }
 /* 상점에서 이어짐: 데려온 물건 탭 → 자리 고르기 → 보리가 사용 (약 8초) */
 async function placeDemo(T, ctx) {
