@@ -9,7 +9,19 @@ import { ITEMS, makeGood } from './goods3d.js';
 import { box, cyl, sphere, sign, room, div, mat } from './kit3d.js';
 
 /* ---- 자동 재생 시간 설정 (ms) ---- */
-const DEMO = { intro: 1000, item: 1500, counter: 6000, look: 1100, heart: 700, hand: 1700, done: 2300 };   // 상점 약 13초 + 내 방 놓기·사용 약 7초 ≈ 20초
+/* 상점(입장 → 데려가기 → 확인 카드) 약 12초, 15초 안쪽. 자동 재생에선 선반을 걸어 다니지 않음:
+   카메라가 선반을 한 번 훑고(상품 이름표가 한꺼번에 떠올랐다 사라짐), 보리는 처음부터 카운터 앞 */
+const DEMO = {
+  sweep: 2000,      // 카메라가 선반을 훑는 시간
+  toCounter: 700,   // 카운터 쪽으로 카메라가 돌아오는 시간
+  cards: 1500,      // 추천 카드 3개를 그대로 보여 주는 시간
+  pick: 1000,       // 고르는 카드 탭 + 커지며 강조
+  take: 500,        // '데려가기' 누른 뒤 건네기 시작까지
+  hand: 1500,       // 점원 → 보리 건네기 (가까이서)
+  handHold: 800,    // 건네받은 뒤 자막 유지 (자막 총 2.3초 이상)
+  confirm: 2600     // 확인 카드
+};
+const HAND_SEC = DEMO.hand / 1000;                       // 건네기 동작 길이 (직접 할 때도 같음)
 
 const COUNTER = { x: 0, z: -2.3 };
 const COUNTER_FRONT = { x: 1.0, z: -1.05 };              // 카운터 오른쪽 앞 (점원이 가려지지 않게)
@@ -120,14 +132,17 @@ function build(V) {
     say('어서 오세요~ 보리 맞춤 추천이에요!', 2600);
   }
   function closePanel() { panel.hidden = true; done.hidden = true; V.camFocus = null; V.camZoom = 1; }
+  let showAll = 0, holdPanel = false;                       // 자동 재생: 이름표 한꺼번에 / 카운터 패널 직접 열기
 
   /* ---- 데려가기: 점원이 건네줌 → 확인 카드 ---- */
   const done = ui.querySelector('.v3s-done');
   function takeHome(id) {
     if (handing) return;
     panel.hidden = true;
-    const g = makeGood(id); g.scale.setScalar(0.9); scene.add(g);
-    const from = new THREE.Vector3(clerk.position.x + 0.2, 1.6, clerk.position.z + 0.5);
+    const g = makeGood(id); g.scale.setScalar(1.25); scene.add(g);
+    const from = new THREE.Vector3(clerk.position.x + 0.25, 1.55, clerk.position.z + 0.55);
+    V.camFocus = new THREE.Vector3((clerk.position.x + V.bori.position.x) / 2, 0.5, (clerk.position.z + V.bori.position.z) / 2 + 0.3);
+    V.camZoom = 0.52;                                          // 점원·상품·보리를 가까이서
     g.position.copy(from);
     handing = { g, id, k: 0, from };
     clerk.userData.hop = 1;
@@ -135,8 +150,12 @@ function build(V) {
   }
   function handed(id) {
     setLook({ bought: id, boughtSpot: -1 });                    // 마을 속 우리 집에 놓임 (방 상태에 저장)
-    sparkle(V.bori, 1.4, 12);
-    V.say('우와, 내 거야!', 1500);
+    sparkle(V.bori, 1.4, 14);
+    V.say('우와, 내 거야!', 1800);
+    setTimeout(() => showDone(id), DEMO.handHold);
+  }
+  function showDone(id) {
+    V.camZoom = 0.8;
     done.innerHTML = '<div class="v3s-dhead"><span class="v3s-emo">' + ITEMS[id].emo + '</span><b>' + ITEMS[id].name + josa(ITEMS[id].name) + ' 데려왔어요</b></div>' +
       '<ul><li><i>🏠</i>마을 속 우리 집에 놓였어요</li><li><i>📦</i>실물은 우리 집으로 배송돼요 <small>(일부 상품)</small></li></ul>' +
       '<div class="v3s-dbtns"><button type="button" class="v3d-btn ghost v3s-more">계속 구경하기</button><button type="button" class="v3d-btn mint v3s-home">🏠 우리 집에 가 보기</button></div>';
@@ -151,22 +170,23 @@ function build(V) {
       animateSeal(clerk, dt, t);
       if (clerk.userData.hop > 0) { clerk.userData.hop = Math.max(0, clerk.userData.hop - dt * 1.6); clerk.position.y = 0.55 + Math.abs(Math.sin(clerk.userData.hop * Math.PI * 2)) * 0.18; }
       if (handing) {                                          // 점원 → 보리에게 둥실 건네기
-        const h = handing; h.k = Math.min(1, h.k + dt / 1.1);
+        const h = handing; h.k = Math.min(1, h.k + dt / HAND_SEC);
         const to = V.bori.position, k = h.k, e = k * k * (3 - 2 * k);
-        h.g.position.set(h.from.x + (to.x - h.from.x) * e, h.from.y + (1.0 - h.from.y) * e + Math.sin(k * Math.PI) * 0.6, h.from.z + (to.z - h.from.z) * e);
+        h.g.position.set(h.from.x + (to.x - h.from.x) * e, h.from.y + (1.0 - h.from.y) * e + Math.sin(k * Math.PI) * 0.9, h.from.z + (to.z - h.from.z) * e);
         h.g.rotation.y += dt * 4;
         if (k >= 1) { scene.remove(h.g); handing = null; handed(h.id); }
       }
       const b = V.bori.position;
       goods.forEach(o => {                                    // 가까이 가면 살짝 떠오르며 이름표
-        const near = Math.hypot(b.x - o.x, b.z - o.z) < 1.75;
+        const near = showAll > 0 || Math.hypot(b.x - o.x, b.z - o.z) < 1.75;
         o.lift += ((near ? 1 : 0) - o.lift) * Math.min(1, dt * 6);
         o.g.position.y = 0.76 + o.lift * (0.35 + Math.sin(t * 2.5) * 0.06);
         o.g.rotation.y = o.lift > 0.05 ? o.g.rotation.y + dt * 1.4 * o.lift : o.g.rotation.y;
         o.tag.classList.toggle('on', near);
       });
       const dc = Math.hypot(b.x - COUNTER_FRONT.x, b.z - COUNTER_FRONT.z);
-      if (dc < 1.2 && !atCounter && !V.target) { atCounter = true; faceTo(COUNTER.x, COUNTER.z); openPanel(); hint.classList.add('gone'); }
+      if (showAll > 0) showAll -= dt;
+      if (dc < 1.2 && !atCounter && !V.target && !holdPanel) { atCounter = true; faceTo(COUNTER.x, COUNTER.z); openPanel(); hint.classList.add('gone'); }
       if (dc > 2.2 && atCounter) { atCounter = false; closePanel(); }
       greet -= dt;
       if (greet <= 0 && !atCounter) { greet = 8; say('구경하고 가세요~ 🐚', 2200); }
@@ -190,37 +210,53 @@ function build(V) {
     cam: { dist: 8.6, h: 7.6, ahead: 1.6, lookY: 0.9, fov: 55, yaw: Math.PI, follow: false, clampX: [-1.0, 1.0], clampZ: [-1.2, 1.6] },
     bound(x, z) { return [Math.max(-3.4, Math.min(3.4, x)), Math.max(-1.25, Math.min(3.6, z))]; },
     spawn: { x: 0, z: 3.3, ry: Math.PI },
-    onEnter() { atCounter = false; closePanel(); hint.classList.remove('gone'); greet = 1.2; if (handing) { scene.remove(handing.g); handing = null; } },
+    onEnter() { holdPanel = false; showAll = 0; atCounter = false; closePanel(); hint.classList.remove('gone'); greet = 1.2; if (handing) { scene.remove(handing.g); handing = null; } },
     goCounter(done) { walkTo(COUNTER_FRONT.x, COUNTER_FRONT.z, done); },
-    goods, panel, done, clerk, takeHome
+    goods, panel, done, clerk, takeHome,
+    /* 자동 재생용 */
+    startAtCounter() { holdPanel = true; atCounter = true; V.target = null; V.bori.position.set(COUNTER_FRONT.x, 0, COUNTER_FRONT.z); V.bori.rotation.y = V.heading = Math.atan2(COUNTER.x - COUNTER_FRONT.x, COUNTER.z - COUNTER_FRONT.z); hint.classList.add('gone'); },
+    sweep(sec) {                                              // 카메라가 선반을 왼→오로 훑음 + 이름표 한꺼번에
+      showAll = sec; V.camZoom = 0.82;
+      const f = new THREE.Vector3(-2.3, 0.3, 0.9); V.camFocus = f;
+      const t0 = performance.now();
+      const step = () => { const k = Math.min(1, (performance.now() - t0) / (sec * 1000)); f.x = -2.3 + 4.6 * k; if (k < 1 && V.camFocus === f) requestAnimationFrame(step); };
+      requestAnimationFrame(step);
+    },
+    openPanel() { showAll = 0; V.camFocus = null; V.camZoom = 1; openPanel(); },
+    pickCard(id) { sel = id; const c = panel.querySelector('[data-c="' + id + '"]'); panel.querySelectorAll('[data-c]').forEach(x => x.classList.toggle('sel', x === c)); if (c) { c.classList.remove('pick'); void c.offsetWidth; c.classList.add('pick'); } const t = panel.querySelector('.v3s-take'); if (t) t.innerHTML = '🛍️ <b>' + ITEMS[id].name + '</b> 데려가기'; }
   };
 }
 
-/* 자동 재생: 상품 구경 → 카운터 맞춤 추천 → 물범 스크래처 고르기·찜 → 데려가기 → 확인 카드
-   → "우리 집에 가 보기" → 내 방에 놓기 → 보리가 사용 (약 20초) */
+/* 자동 재생: 카메라가 선반 훑기 → 카운터 맞춤 추천 → 물범 스크래처 고르기 → 데려가기(가까이서 건네기)
+   → 확인 카드 → "우리 집에 가 보기" → 내 방에 놓기 → 보리가 사용 */
 async function demo(T, ctx) {
+  const V = api(), D = DEMO;
+  T.mark('@start');
+  ctx.startAtCounter();
   T.caption('줄무늬 차양 아래, 씰룩 상점');
-  if (!await T.wait(DEMO.intro)) return;
+  ctx.sweep(D.sweep / 1000);
+  if (!await T.wait(D.sweep)) return;
+  T.mark('입장·선반 훑기');
   T.caption('');
-  const sc = ctx.goods.find(g => g.id === 'scratcher');
-  await T.walk(sc.x + 1.15, sc.z + 0.2, 5000);
-  if (!await T.wait(DEMO.item)) return;
-  T.tapAt(ctx.clerk, 1.0);
-  await Promise.race([new Promise(r => ctx.goCounter(r)), T.wait(DEMO.counter)]);
-  if (!await T.wait(DEMO.look)) return;
+  ctx.openPanel(); T.mark('카운터 도착');
+  if (!await T.wait(D.toCounter + D.cards)) return;
+  T.mark('추천 카드');
   const card = ctx.panel.querySelector('[data-c="scratcher"]');
   if (card) T.tapEl(card);
-  if (!await T.wait(DEMO.heart)) return;
-  const heart = ctx.panel.querySelector('[data-w="scratcher"]');
-  if (heart) T.tapEl(heart);
-  if (!await T.wait(DEMO.heart)) return;
+  ctx.pickCard('scratcher');
+  if (!await T.wait(D.pick)) return;
+  T.mark('고르기');
   T.tapEl(ctx.panel.querySelector('.v3s-take'));
-  if (!await T.wait(DEMO.hand)) return;
-  if (!await T.wait(DEMO.done)) return;
+  T.caption('마을 상점에서 고른 ' + ITEMS.scratcher.name);
+  if (!await T.wait(D.take + D.hand + D.handHold)) return;
+  T.mark('데려가기');
+  T.caption('');
+  if (!await T.wait(D.confirm)) return;
+  T.mark('확인 카드');
   T.press(ctx.done.querySelector('.v3s-home'));
-  const V = api();
   V.roomMode = 'place';                                      // 내 방: 데려온 물건 놓기·사용만
   await demoScene('room', T);
+  T.mark('방으로 이동·놓기');
 }
 
 registerScene({ id: 'shop', routes: ['shop3d', 'demo-shop3d'], title: '씰룩 상점', tip: '상품 가까이 가 봐요', back: { place: 'shop' }, build, demo });

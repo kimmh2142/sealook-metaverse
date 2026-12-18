@@ -262,6 +262,11 @@ function keyDir(key) {
 }
 export function walkTo(x, z, onArrive) {
   [x, z] = V.S.bound(x, z);
+  for (const c of V.S.colliders) {                    // 목표가 가구 안쪽이면 가장자리로 (닿지 못해 헤매지 않게)
+    const ox = x - c.x, oz = z - c.z, d = Math.hypot(ox, oz), min = c.r + 0.6;
+    if (c.r > 0 && d < min) { if (d < 1e-4) x = c.x + min; else { x = c.x + ox / d * min; z = c.z + oz / d * min; } }
+  }
+  [x, z] = V.S.bound(x, z);
   V.path = planPath(V.bori.position.x, V.bori.position.z, x, z);
   V.target = V.path.shift();
   V.onArrive = onArrive || null;
@@ -338,7 +343,11 @@ function moveBori(dt) {
     const realStep = Math.hypot(nx - b.position.x, nz - b.position.z);
     if (V.target && realStep < step * 0.15) {           // 막혀서 못 가면 멈춤
       V.stuck = (V.stuck || 0) + dt;
-      if (V.stuck > 0.6) { V.target = null; V.stuck = 0; const cb = V.onArrive; V.onArrive = null; if (cb && V.arriveLoose) cb(); }
+      if (V.stuck > 0.6) {                              // 막혔으면 도착한 것으로 (다음 동작이 타임아웃까지 기다리지 않게)
+        const end = V.path && V.path.length ? V.path[V.path.length - 1] : V.target;
+        const near = Math.hypot(end.x - b.position.x, end.z - b.position.z) < 1.6;
+        V.target = null; V.path = []; V.stuck = 0; const cb = V.onArrive; V.onArrive = null; if (cb && (V.arriveLoose || near)) cb();
+      }
     } else V.stuck = 0;
     b.position.x = nx; b.position.z = nz;
     V.heading = Math.atan2(dx, dz);
@@ -510,6 +519,8 @@ function demoTools(id, chained) {
   const alive = () => id === V.demoRun;
   return {
     chained, alive,
+    /* 단계별 실제 시간 기록 (점검용: 콘솔에서 __v3d.demoMarks) */
+    mark(label) { if (!alive()) return; if (!V.demoMarks || label === '@start') V.demoMarks = []; V.demoMarks.push({ label, t: Math.round(performance.now()) }); },
     wait: ms => new Promise(r => setTimeout(() => r(alive()), ms)),
     tap: tapFx,
     tapEl: el => { if (alive()) tapEl(el); },
@@ -537,9 +548,11 @@ function demoTools(id, chained) {
     }
   };
 }
+/* 장면을 처음 그릴 때(셰이더 준비) 화면이 잠깐 멈춤 → 실제로 몇 프레임 그려진 뒤에 자동 재생 시작 (멈춘 동안 시간이 흘러가 버리지 않게) */
+function nextFrames(n) { return new Promise(r => { const f = () => { if (--n <= 0) r(); else requestAnimationFrame(f); }; requestAnimationFrame(f); }); }
 function runSceneDemo(id, T) {
   const def = SCENES[id];
-  return def.demo ? Promise.resolve(def.demo(T, V.ctx[id])) : Promise.resolve();
+  return nextFrames(4).then(() => def.demo ? def.demo(T, V.ctx[id]) : undefined);
 }
 /* #demo-all 에서 장면을 바꿔 가며 재생 */
 export function demoScene(id, T) {

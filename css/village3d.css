@@ -27,7 +27,7 @@
 .v3d-proto{position:absolute;right:10px;bottom:10px;z-index:5;font-size:11px;font-weight:700;color:#fff;background:rgba(20,30,50,.5);padding:3px 8px;border-radius:6px}
 .v3d-hint{position:absolute;left:50%;bottom:104px;z-index:5;transform:translateX(-50%);white-space:nowrap;font-size:13px;font-weight:800;color:#fff;background:rgba(20,35,60,.62);padding:7px 14px;border-radius:999px;pointer-events:none;transition:opacity .6s}
 .v3d-hint.gone{opacity:0}
-.v3d-caption{position:absolute;left:50%;bottom:118px;z-index:5;transform:translateX(-50%);white-space:nowrap;font-size:16px;font-weight:900;color:#26344f;background:rgba(255,255,255,.9);padding:9px 18px;border-radius:999px;box-shadow:0 4px 14px rgba(40,70,110,.18);transition:opacity .6s}
+.v3d-caption{position:absolute;left:14px;right:14px;bottom:104px;z-index:9;text-align:center;font-size:20px;line-height:1.38;font-weight:900;color:#fff;background:rgba(24,34,56,.66);padding:11px 16px;border-radius:16px;box-shadow:0 6px 18px rgba(10,20,40,.25);text-shadow:0 1px 2px rgba(0,0,0,.25);pointer-events:none;transition:opacity .45s}   /* 자막: 모든 장면 같은 스타일 (화면 아래 고정·20px·반투명) */
 .v3d-caption.gone{opacity:0}
 .v3d-fade{position:absolute;inset:0;z-index:7;background:#fff;opacity:0;pointer-events:none;transition:opacity .5s}
 .v3d-fade.on{opacity:1}
@@ -216,3 +216,8 @@
 .v3s-dbtns{display:flex;gap:8px}.v3s-dbtns .v3d-btn{flex:1;position:static;transform:none;width:auto}
 .v3r-new{position:absolute;left:0;top:0;white-space:nowrap;font-size:12.5px;font-weight:900;color:#fff;background:linear-gradient(90deg,#ff9e6d,#ff7fa6);padding:4px 11px;border-radius:999px;box-shadow:0 3px 10px rgba(255,120,120,.4);pointer-events:none;animation:v3dBeat 1.4s ease infinite}
 .v3r-spot{position:absolute;left:0;top:0;white-space:nowrap;font-size:11.5px;font-weight:900;color:#5a3c00;background:#ffd34d;padding:3px 9px;border-radius:999px;pointer-events:none}
+/* 4차: 자막 통일 (화면 아래 고정 · 큰 글씨 · 반투명) */
+.v3d-caption small{display:block;font-size:15px;font-weight:800;opacity:.9}
+/* 4차: 상점 고르는 카드 강조 */
+.v3s-card{transition:transform .35s cubic-bezier(.3,1.6,.5,1),box-shadow .35s}
+.v3s-card.pick{transform:scale(1.1) translateY(-6px);z-index:2;box-shadow:0 0 0 4px rgba(47,181,173,.35),0 10px 24px rgba(30,50,80,.25)}
