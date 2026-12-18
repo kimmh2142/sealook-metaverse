@@ -9,5 +9,6 @@ import './entrance3d.js';
 import './shop3d.js';
 import './demoall3d.js';
 import './arrive3d.js';
+import './video3d.js';        // 발표 영상용 단계 (앱 Fork 의 #demo-video 가 부름)
 
 start();

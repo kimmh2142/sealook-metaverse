@@ -20,7 +20,7 @@ const DEMO_GROW = {
   pick: 250,     // 사진 고르기
   final: 4200    // 처음 보리 ↔ 지금 보리 비교 (최소 4초)
 };
-const GROW_STEP = { upload: 800, card: 2500, change: 1500 };   // ① 올리기 ② 특징 카드 유지 ③ 부위 강조 유지 (직접 할 때도 같음)
+export const GROW_STEP = { upload: 800, card: 2500, change: 1500 };   // ① 올리기 ② 특징 카드 유지 ③ 부위 강조 유지 (직접 할 때도 같음)
 /* 상점에서 이어지는 '놓기·사용' 구간 (15초 안쪽, 실제 약 11초) */
 const DEMO_PLACE = {
   intro: 2600,   // 카메라가 새 물건으로 다가감 + 자막 (2초 이상)
