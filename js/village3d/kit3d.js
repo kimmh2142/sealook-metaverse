@@ -3,6 +3,7 @@
 import * as THREE from '../../lib/three/three.module.min.js';
 import { mat } from './characters.js';
 import { skyTexture } from './world.js';
+import { C } from './palette3d.js';
 
 export { mat };
 export function box(parent, w, h, d, color, x, y, z, o = {}) {
@@ -49,10 +50,10 @@ export function canvasTex(w, h) {
 export function baseScene(o = {}) {
   const scene = new THREE.Scene();
   scene.background = o.bg ? new THREE.Color(o.bg) : skyTexture();
-  if (o.fog !== false) scene.fog = new THREE.Fog(o.fog || '#ffeef3', o.fogNear || 30, o.fogFar || 80);
-  const hemi = new THREE.HemisphereLight(o.sky || '#e4f4ff', o.ground || '#f3e2c4', o.hemi || 1.6);
+  if (o.fog !== false) scene.fog = new THREE.Fog(o.fog || C('fog'), o.fogNear || 30, o.fogFar || 80);
+  const hemi = new THREE.HemisphereLight(o.sky || C('light-sky'), o.ground || C('light-ground'), o.hemi || 1.6);
   scene.add(hemi);
-  const sun = new THREE.DirectionalLight(o.sun || '#fff0dc', o.sunI || 2.2);
+  const sun = new THREE.DirectionalLight(o.sun || C('sun'), o.sunI || 2.2);
   sun.position.set(...(o.sunPos || [8, 16, 10]));
   sun.castShadow = true;
   sun.shadow.mapSize.set(1024, 1024);
@@ -67,7 +68,7 @@ export function baseScene(o = {}) {
 export function sea(scene, size, y) {
   const geo = new THREE.PlaneGeometry(size, size, 28, 28);
   geo.rotateX(-Math.PI / 2);
-  const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: '#7fd4ea', roughness: 0.35, metalness: 0.05, transparent: true, opacity: 0.94, flatShading: true }));
+  const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: C('sea'), roughness: 0.35, metalness: 0.05, transparent: true, opacity: 0.94, flatShading: true }));
   m.position.y = y == null ? -0.5 : y;
   m.receiveShadow = true;
   scene.add(m);
@@ -88,7 +89,7 @@ export function room(scene, o) {
   const W = o.w, D = o.d, H = o.h || 4.2;
   const floor = box(g, W, 0.3, D, o.floor, 0, -0.15, 0); floor.castShadow = false;
   if (o.planks) for (let i = 1; i < o.planks; i++) {        // 마루 결
-    const s = box(g, 0.04, 0.01, D, o.plankLine || '#c99a6a', -W / 2 + i * W / o.planks, 0.005, 0); s.castShadow = false;
+    const s = box(g, 0.04, 0.01, D, o.plankLine || C('kit-01'), -W / 2 + i * W / o.planks, 0.005, 0); s.castShadow = false;
   }
   const back = box(g, W + 0.6, H, 0.3, o.wall, 0, H / 2, -D / 2 - 0.15);
   back.castShadow = false;
@@ -121,16 +122,16 @@ export function bubble(layer, actor, text, ms) {
 }
 /* 샘플 사진 자리 (assets/samples/ 에 사진이 없어서 그림 자리만) */
 export const SAMPLES = [
-  { emo: '☀️', cap: '창가 낮잠', bg: '#ffe7c2' },
-  { emo: '🐾', cap: '꼬리 클로즈업', bg: '#ffd8cc' },
-  { emo: '🙃', cap: '배 뒤집고 잠', bg: '#e6dcff' },
-  { emo: '🐟', cap: '간식 타임', bg: '#d9f3d0' },
-  { emo: '📺', cap: '씰룩 보는 중', bg: '#cfeaff' },
-  { emo: '🧶', cap: '장난감 사냥', bg: '#ffe0ef' },
-  { emo: '🥱', cap: '하품', bg: '#fff3c4' },
-  { emo: '🍞', cap: '식빵 자세', bg: '#f3e3cc' }
+  { emo: '☀️', cap: '창가 낮잠', bg: C('kit-02') },
+  { emo: '🐾', cap: '꼬리 클로즈업', bg: C('kit-03') },
+  { emo: '🙃', cap: '배 뒤집고 잠', bg: C('kit-04') },
+  { emo: '🐟', cap: '간식 타임', bg: C('kit-05') },
+  { emo: '📺', cap: '씰룩 보는 중', bg: C('kit-06') },
+  { emo: '🧶', cap: '장난감 사냥', bg: C('kit-07') },
+  { emo: '🥱', cap: '하품', bg: C('kit-08') },
+  { emo: '🍞', cap: '식빵 자세', bg: C('kit-09') }
 ];
 export function sampleThumb(s, i, video) {
-  return '<span class="v3d-thumb" style="background:linear-gradient(140deg,#fff,' + s.bg + ')"><i>' + s.emo + '</i>' +
+  return '<span class="v3d-thumb" style="background:linear-gradient(140deg,' + C('kit-thumb') + ',' + s.bg + ')"><i>' + s.emo + '</i>' +
     (video ? '<em>▶ 0:0' + (3 + i % 6) + '</em>' : '') + '<small>' + s.cap + '</small></span>';
 }

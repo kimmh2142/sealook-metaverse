@@ -135,3 +135,364 @@
   --sl-icon-tile-h: 39px;
   --sl-icon-tile-radius: 15px;
 }
+
+/* ===== 3D 장면 색 (디자인 통일 3) — 3D 코드(js/village3d)의 색은 모두 여기서만 정한다. JS 는 palette3d.js 의 C('이름') 으로 읽음 ===== */
+:root {
+  /* --- characters.js --- */
+  --sl3-char-01: #2c4a3a;        /* const blobMat = new THREE.MeshBasicMaterial({ color: '#2c4a3a', transparent: true, opacity */
+  --sl3-char-02: #fff6ea;        /* const fur = mat(c.body), belly = mat(c.belly || '#fff6ea'), pink = mat('#ff9fb0'), dark =  */
+  --sl3-char-03: #ff9fb0;        /* const fur = mat(c.body), belly = mat(c.belly || '#fff6ea'), pink = mat('#ff9fb0'), dark =  */
+  --sl3-char-04: #2a2230;        /* const fur = mat(c.body), belly = mat(c.belly || '#fff6ea'), pink = mat('#ff9fb0'), dark =  */
+  --sl3-char-05: #ffffff;        /* const shine = new THREE.Mesh(new THREE.SphereGeometry(0.025, 8, 6), mat('#ffffff', { emiss */
+  --sl3-char-06: #ff9aa8;        /* const blush = new THREE.Mesh(new THREE.CircleGeometry(0.08, 14), mat('#ff9aa8', { transpar */
+  --sl3-char-07: #8a3a10;        /* const tsm = mat(c.tailStripe || '#8a3a10'); */
+  --sl3-char-08: #e9fffb;        /* const stripeM = mat('#e9fffb'); */
+  --sl3-char-09: #ffd34d;        /* const disc = mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.045, 18), mat('#ffd34d', { emis */
+  --sl3-char-10: #ffb800;        /* const disc = mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.045, 18), mat('#ffd34d', { emis */
+  --sl3-char-11: #d9a400;        /* pendant.add(mesh(new THREE.TorusGeometry(0.04, 0.012, 6, 10), mat('#d9a400'), 0, 0.14, 0)) */
+  --sl3-char-12: #86d94a;        /* u.eyeMat.color.set(look.eyes ? '#86d94a' : '#2a2230'); */
+  --sl3-char-13: #3f8a12;        /* u.eyeMat.emissive.set(look.eyes ? '#3f8a12' : '#000000'); */
+  --sl3-char-14: #000000;        /* u.eyeMat.emissive.set(look.eyes ? '#3f8a12' : '#000000'); */
+  --sl3-char-15: #f7f9fc;        /* const white = mat('#f7f9fc'), dark = mat('#1f2533'), grey = mat('#dfe6ef'); */
+  --sl3-char-16: #1f2533;        /* const white = mat('#f7f9fc'), dark = mat('#1f2533'), grey = mat('#dfe6ef'); */
+  --sl3-char-17: #dfe6ef;        /* const white = mat('#f7f9fc'), dark = mat('#1f2533'), grey = mat('#dfe6ef'); */
+  --sl3-char-18: #ffb3c0;        /* const blush = new THREE.Mesh(new THREE.CircleGeometry(0.08, 14), mat('#ffb3c0', { transpar */
+  --sl3-char-19: #9aa6b8;        /* const sp = mat('#9aa6b8'); */
+  /* --- entrance3d.js --- */
+  --sl3-fog: #ffeef3;            /* const { scene } = baseScene({ fog: '#ffeef3', fogNear: 26, fogFar: 70, sunPos: [7, 15, 9], */
+  --sl3-grass: #a8dc8c;          /* const land = box(scene, 14, 1, 9, '#a8dc8c', 0, -0.5, -6.2); land.castShadow = false; */
+  --sl3-sand: #f7e4b6;           /* const sand = box(scene, 14.6, 0.9, 2.2, '#f7e4b6', 0, -0.52, -1.0); sand.castShadow = fals */
+  --sl3-entr-01: #d8a676;        /* const deck = box(pier, 2.6, 0.16, 8, '#d8a676', 0, 0.02, 3.8); deck.castShadow = false; */
+  --sl3-entr-02: #b98a5c;        /* for (let i = 0; i < 10; i++) { const l = box(pier, 2.6, 0.01, 0.04, '#b98a5c', 0, 0.105, 0 */
+  --sl3-entr-03: #8a6a4f;        /* [-1.2, 1.2].forEach(x => [1.2, 3.6, 6.0, 7.6].forEach(z => cyl(pier, 0.14, 0.14, 1.4, 8, ' */
+  --sl3-entr-04: #c49a6c;        /* [-1.25, 1.25].forEach(x => { box(pier, 0.08, 0.5, 7.4, '#c49a6c', x, 0.4, 4.0).castShadow  */
+  --sl3-entr-05: #ff9e8f;        /* const hull = sphere(boat, 1, '#ff9e8f', 0, 0, 0); hull.scale.set(0.8, 0.35, 1.6); */
+  --sl3-entr-06: #fff3e2;        /* box(boat, 1.1, 0.1, 2.2, '#fff3e2', 0, 0.28, 0).castShadow = false; */
+  --sl3-entr-07: #ffffff;        /* const sail = new THREE.Mesh(new THREE.ConeGeometry(0.7, 1.4, 3), mat('#ffffff')); sail.pos */
+  --sl3-entr-08: #e2b98a;        /* box(booth, 2.8, 1.1, 1.6, '#e2b98a', 0, 0.55, 0.2);                     // 카운터 */
+  --sl3-entr-09: #c48a5a;        /* box(booth, 3.0, 0.14, 1.8, '#c48a5a', 0, 1.15, 0.2); */
+  --sl3-entr-10: #a87449;        /* [-1.35, 1.35].forEach(x => box(booth, 0.18, 2.9, 0.18, '#a87449', x, 1.45, 0.9)); */
+  --sl3-entr-11: #7ccfc5;        /* const a = box(booth, 3.2 / 6, 0.1, 1.2, i % 2 ? '#ffffff' : '#7ccfc5', -1.6 + 3.2 / 12 + i */
+  --sl3-entr-12: #2fb5ad;        /* sign(booth, '씰룩 마을 입구 · 태그 발급', 2.7, 0.5, '#2fb5ad', '#ffffff', 0, 3.45, 0.55, 0.5); */
+  --sl3-entr-13: #2d3a6b;        /* const guide = makeSeal({ hat: '#2d3a6b', bow: '#ff8f7d' }); */
+  --sl3-entr-14: #ff8f7d;        /* const guide = makeSeal({ hat: '#2d3a6b', bow: '#ff8f7d' }); */
+  --sl3-entr-15: #9fd9b0;        /* const arch = new THREE.Mesh(new THREE.TorusGeometry(1.1, 0.14, 8, 20, Math.PI), mat('#9fd9 */
+  --sl3-entr-16: #fff6e6;        /* sign(gate, '씰룩 마을 →', 1.6, 0.4, '#fff6e6', '#26344f', 0, 2.15, 0.2, 0.6); */
+  --sl3-entr-17: #26344f;        /* sign(gate, '씰룩 마을 →', 1.6, 0.4, '#fff6e6', '#26344f', 0, 2.15, 0.2, 0.6); */
+  --sl3-entr-18: #ff9fb6;        /* const fl = ['#ff9fb6', '#ffd36e', '#ffffff', '#c8a8ff']; */
+  --sl3-entr-19: #ffd36e;        /* const fl = ['#ff9fb6', '#ffd36e', '#ffffff', '#c8a8ff']; */
+  --sl3-entr-20: #c8a8ff;        /* const fl = ['#ff9fb6', '#ffd36e', '#ffffff', '#c8a8ff']; */
+  --sl3-palm-trunk: #b88a5c;     /* for (let k = 0; k < 5; k++) { const s = cyl(g, 0.2, 0.24, 0.7, 7, k % 2 ? '#b88a5c' : '#a7 */
+  --sl3-entr-21: #a77b55;        /* for (let k = 0; k < 5; k++) { const s = cyl(g, 0.2, 0.24, 0.7, 7, k % 2 ? '#b88a5c' : '#a7 */
+  --sl3-palm-leaf: #6cc58a;      /* const leaf = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.06, 2.0), mat('#6cc58a', { flatSh */
+  /* --- goods3d.js --- */
+  --sl3-goods-01: #cfd6de;       /* const b = sphere(g, 0.32, '#cfd6de', 0, 0.25, 0); b.scale.set(0.85, 0.75, 1.35); */
+  --sl3-goods-02: #d8dee5;       /* sphere(g, 0.22, '#d8dee5', 0, 0.38, 0.36); */
+  --sl3-goods-03: #1f2533;       /* [-1, 1].forEach(s => sphere(g, 0.035, '#1f2533', s * 0.08, 0.42, 0.55)); */
+  --sl3-goods-04: #5b6472;       /* sphere(g, 0.03, '#5b6472', 0, 0.37, 0.58); */
+  --sl3-goods-05: #7d8794;       /* [[0.18, 0.42, -0.25], [-0.2, 0.36, 0.05], [0.12, 0.46, 0.12], [-0.1, 0.48, -0.32]].forEach */
+  --sl3-goods-06: #d8b98a;       /* [-0.1, 0.08].forEach(z => { const r = cyl(g, 0.3, 0.3, 0.06, 14, '#d8b98a', 0, 0.25, z); r */
+  --sl3-goods-07: #ffb36b;       /* const b = sphere(g, 0.36, '#ffb36b', 0, 0.3, 0); b.scale.set(0.55, 0.75, 1.3); */
+  --sl3-goods-08: #ff8f7d;       /* const t = new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.42, 4), mat('#ff8f7d')); t.positio */
+  --sl3-goods-09: #ffe08a;       /* [0, 0.18].forEach(z => { const st = cyl(g, 0.36, 0.36, 0.05, 14, '#ffe08a', 0, 0.3, z - 0. */
+  --sl3-goods-10: #ff9fb6;       /* sphere(g, 0.3, '#ff9fb6', 0, 0.3, 0); */
+  --sl3-goods-11: #ffffff;       /* const r = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.025, 6, 24), mat('#ffffff')); r.po */
+  --sl3-goods-12: #a87449;       /* [-0.4, 0.4].forEach(x => cyl(g, 0.04, 0.04, 0.6, 6, '#a87449', x, 0.3, 0)); */
+  --sl3-goods-13: #9fd9e8;       /* const h = new THREE.Mesh(new THREE.TorusGeometry(0.36, 0.07, 8, 16, Math.PI), mat('#9fd9e8 */
+  --sl3-goods-14: #c49a6c;       /* const st = cyl(g, 0.03, 0.03, 0.9, 6, '#c49a6c', 0, 0.45, 0); st.rotation.z = 0.5; */
+  --sl3-goods-15: #c8a8ff;       /* ['#c8a8ff', '#ffd36e', '#7ccfc5'].forEach((c, i) => { const f = new THREE.Mesh(new THREE.C */
+  --sl3-goods-16: #ffd36e;       /* ['#c8a8ff', '#ffd36e', '#7ccfc5'].forEach((c, i) => { const f = new THREE.Mesh(new THREE.C */
+  --sl3-goods-17: #7ccfc5;       /* ['#c8a8ff', '#ffd36e', '#7ccfc5'].forEach((c, i) => { const f = new THREE.Mesh(new THREE.C */
+  --sl3-goods-18: #ffd0e4;       /* const t = new THREE.Mesh(new THREE.ConeGeometry(0.5, 0.75, 4), mat('#ffd0e4')); t.position */
+  --sl3-goods-19: #6b4a5a;       /* sphere(g, 0.2, '#6b4a5a', 0, 0.2, 0.3).scale.set(1, 1.1, 0.3); */
+  /* --- kit3d.js --- */
+  --sl3-light-sky: #e4f4ff;      /* const hemi = new THREE.HemisphereLight(o.sky || '#e4f4ff', o.ground || '#f3e2c4', o.hemi | */
+  --sl3-light-ground: #f3e2c4;   /* const hemi = new THREE.HemisphereLight(o.sky || '#e4f4ff', o.ground || '#f3e2c4', o.hemi | */
+  --sl3-sun: #fff0dc;            /* const sun = new THREE.DirectionalLight(o.sun || '#fff0dc', o.sunI || 2.2); */
+  --sl3-sea: #7fd4ea;            /* const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: '#7fd4ea', roughness */
+  --sl3-kit-01: #c99a6a;         /* const s = box(g, 0.04, 0.01, D, o.plankLine || '#c99a6a', -W / 2 + i * W / o.planks, 0.005 */
+  --sl3-kit-02: #ffe7c2;         /* { emo: '☀️', cap: '창가 낮잠', bg: '#ffe7c2' }, */
+  --sl3-kit-03: #ffd8cc;         /* { emo: '🐾', cap: '꼬리 클로즈업', bg: '#ffd8cc' }, */
+  --sl3-kit-04: #e6dcff;         /* { emo: '🙃', cap: '배 뒤집고 잠', bg: '#e6dcff' }, */
+  --sl3-kit-05: #d9f3d0;         /* { emo: '🐟', cap: '간식 타임', bg: '#d9f3d0' }, */
+  --sl3-kit-06: #cfeaff;         /* { emo: '📺', cap: '씰룩 보는 중', bg: '#cfeaff' }, */
+  --sl3-kit-07: #ffe0ef;         /* { emo: '🧶', cap: '장난감 사냥', bg: '#ffe0ef' }, */
+  --sl3-kit-08: #fff3c4;         /* { emo: '🥱', cap: '하품', bg: '#fff3c4' }, */
+  --sl3-kit-09: #f3e3cc;         /* { emo: '🍞', cap: '식빵 자세', bg: '#f3e3cc' } */
+  /* --- npcs3d.js --- */
+  --sl3-npc-01: #b98a62;         /* { name: '모카', body: '#b98a62', belly: '#f3e4d2', stripe: '#8f6443', x: -5, z: 5 }, */
+  --sl3-npc-02: #f3e4d2;         /* { name: '모카', body: '#b98a62', belly: '#f3e4d2', stripe: '#8f6443', x: -5, z: 5 }, */
+  --sl3-npc-03: #8f6443;         /* { name: '모카', body: '#b98a62', belly: '#f3e4d2', stripe: '#8f6443', x: -5, z: 5 }, */
+  --sl3-npc-04: #f6f3ee;         /* { name: '설기', body: '#f6f3ee', belly: '#ffffff', x: 6, z: -6 }, */
+  --sl3-npc-05: #ffffff;         /* { name: '설기', body: '#f6f3ee', belly: '#ffffff', x: 6, z: -6 }, */
+  --sl3-npc-06: #3a3640;         /* { name: '까미', body: '#3a3640', belly: '#f2f2f2', x: -7, z: -7 }, */
+  --sl3-npc-07: #f2f2f2;         /* { name: '까미', body: '#3a3640', belly: '#f2f2f2', x: -7, z: -7 }, */
+  --sl3-npc-08: #a9adbb;         /* { name: '루나', body: '#a9adbb', belly: '#eef0f5', stripe: '#8b90a0', x: 7.5, z: 5.5 } */
+  --sl3-npc-09: #eef0f5;         /* { name: '루나', body: '#a9adbb', belly: '#eef0f5', stripe: '#8b90a0', x: 7.5, z: 5.5 } */
+  --sl3-npc-10: #8b90a0;         /* { name: '루나', body: '#a9adbb', belly: '#eef0f5', stripe: '#8b90a0', x: 7.5, z: 5.5 } */
+  /* --- places3d.js --- */
+  --sl3-place-01: #c9b6ef;       /* box(g, 8.4, 4.4, 5, '#c9b6ef', 0, 2.2, 0); */
+  --sl3-place-02: #a991e0;       /* box(g, 8.8, 0.5, 5.4, '#a991e0', 0, 4.6, 0); */
+  --sl3-place-03: #fff2c4;       /* box(g, 6.2, 1.6, 0.4, '#fff2c4', 0, 5.4, 2.4);                // 간판 받침 */
+  --sl3-place-04: #2f3b66;       /* sign(g, '씰룩 극장', 5.6, 1.2, '#2f3b66', '#ffe08a', 0, 5.4, 2.62); */
+  --sl3-place-05: #ffe08a;       /* sign(g, '씰룩 극장', 5.6, 1.2, '#2f3b66', '#ffe08a', 0, 5.4, 2.62); */
+  --sl3-place-06: #ffe59a;       /* const b = sphere(g, 0.1, '#ffe59a', -2.9 + i * (5.8 / 13), 6.27, 2.62, { emissive: '#ffcf5 */
+  --sl3-place-07: #ffcf5a;       /* const b = sphere(g, 0.1, '#ffe59a', -2.9 + i * (5.8 / 13), 6.27, 2.62, { emissive: '#ffcf5 */
+  --sl3-place-08: #3b2f5c;       /* box(g, 2.2, 2.8, 0.3, '#3b2f5c', 0, 1.4, 2.5);                  // 문 */
+  --sl3-place-09: #ffd98a;       /* box(g, 2.6, 0.25, 0.5, '#ffd98a', 0, 2.95, 2.55); */
+  --sl3-place-10: #ffffff;       /* box(g, 1.5, 2, 0.12, '#ffffff', x, 2.2, 2.52); */
+  --sl3-place-11: #ffb4a8;       /* box(g, 1.3, 1.8, 0.14, x < 0 ? '#7fd4ea' : '#ffb4a8', x, 2.2, 2.53); */
+  --sl3-place-12: #ff8f7d;       /* cyl(g, 0.35, 0.35, 0.3, 10, '#ff8f7d', 0, 0.15, 3.4);            // 입구 매트 대신 동그란 발판 */
+  --sl3-place-13: #fff1d6;       /* box(g, 5.2, 3.2, 4.2, '#fff1d6', 0, 1.6, 0); */
+  --sl3-place-14: #7ccfc5;       /* roof(g, 6.0, 1.6, 4.8, '#7ccfc5', 3.2); */
+  --sl3-place-15: #ff9e8f;       /* const a = box(g, 5.6 / 6, 0.12, 1.4, i % 2 ? '#ffffff' : '#ff9e8f', -2.8 + 5.6 / 12 + i *  */
+  --sl3-place-16: #b07a4f;       /* box(g, 1.3, 2.2, 0.2, '#b07a4f', -1.3, 1.1, 2.15);               // 문 */
+  --sl3-place-17: #bfe9ff;       /* box(g, 1.8, 1.2, 0.15, '#bfe9ff', 1.1, 1.7, 2.15, { emissive: '#9fdcff', emissiveIntensity */
+  --sl3-place-18: #9fdcff;       /* box(g, 1.8, 1.2, 0.15, '#bfe9ff', 1.1, 1.7, 2.15, { emissive: '#9fdcff', emissiveIntensity */
+  --sl3-place-19: #d8a676;       /* box(g, 2.2, 0.9, 0.9, '#d8a676', 1.1, 0.45, 2.8);                // 가판대 */
+  --sl3-place-20: #ffd36e;       /* sphere(g, 0.22, '#ffd36e', 0.6, 1.1, 2.8); sphere(g, 0.22, '#ff9fb6', 1.1, 1.1, 2.8); sphe */
+  --sl3-place-21: #ff9fb6;       /* sphere(g, 0.22, '#ffd36e', 0.6, 1.1, 2.8); sphere(g, 0.22, '#ff9fb6', 1.1, 1.1, 2.8); sphe */
+  --sl3-place-22: #9fe3d6;       /* sphere(g, 0.22, '#ffd36e', 0.6, 1.1, 2.8); sphere(g, 0.22, '#ff9fb6', 1.1, 1.1, 2.8); sphe */
+  --sl3-place-23: #ffe6b8;       /* box(g, 4.8, 3, 4.2, '#ffe6b8', 0, 1.5, 0); */
+  --sl3-place-24: #f08f7f;       /* roof(g, 5.8, 2.2, 4.8, '#f08f7f', 3); */
+  --sl3-place-25: #a5714a;       /* box(g, 1.2, 2, 0.2, '#a5714a', 0, 1, 2.15);                       // 문 */
+  --sl3-place-26: #fff7d6;       /* box(g, 1, 1, 0.15, '#fff7d6', x, 1.8, 2.12, { emissive: '#ffd98a', emissiveIntensity: 0.35 */
+  --sl3-place-27: #c97a63;       /* box(g, 0.6, 1.4, 0.6, '#c97a63', 1.5, 4.4, -0.8);                // 굴뚝 */
+  --sl3-place-28: #8fd18a;       /* [-1.9, 1.9].forEach(x => { sphere(g, 0.45, '#8fd18a', x, 0.4, 2.5, { flatShading: true }); */
+  --sl3-place-29: #f3e3c3;       /* cyl(g, 3, 3.2, 0.3, 6, '#f3e3c3', 0, 0.15, 0); */
+  --sl3-place-30: #c49a6c;       /* [[-2, -2], [2, -2], [-2, 2], [2, 2]].forEach(([x, z]) => cyl(g, 0.16, 0.18, 2.8, 8, '#c49a */
+  --sl3-place-31: #9fd9b0;       /* const rf = cyl(g, 0, 3.6, 1.6, 6, '#9fd9b0', 0, 3.8, 0, { flatShading: true }); */
+  --sl3-place-32: #fff0b8;       /* const lamp = sphere(g, 0.2, '#fff0b8', -1.6, 2.6, 1.6, { emissive: '#ffd36e', emissiveInte */
+  --sl3-place-33: #93cf86;       /* const mound = new THREE.Mesh(new THREE.SphereGeometry(5, 24, 14, 0, Math.PI * 2, 0, Math.P */
+  --sl3-place-34: #eef0ff;       /* cyl(g, 1.5, 1.6, 1.6, 16, '#eef0ff', 0, 3.4, -0.4);              // 천문대 */
+  --sl3-place-35: #6f7fd6;       /* const dome = new THREE.Mesh(new THREE.SphereGeometry(1.5, 20, 12, 0, Math.PI * 2, 0, Math. */
+  --sl3-place-36: #3b4688;       /* const scope = cyl(g, 0.22, 0.28, 1.8, 10, '#3b4688', 0.6, 5.0, -0.2); */
+  --sl3-place-37: #fff3a6;       /* const star = new THREE.Mesh(new THREE.OctahedronGeometry(0.4, 0), mat('#fff3a6', { emissiv */
+  --sl3-place-38: #ffd84d;       /* const star = new THREE.Mesh(new THREE.OctahedronGeometry(0.4, 0), mat('#fff3a6', { emissiv */
+  --sl3-place-39: #f3e6cf;       /* const floor = cyl(g, 6.6, 6.6, 0.12, 40, '#f3e6cf', 0, 0.06, 0); floor.castShadow = false; */
+  --sl3-place-40: #e6d2ae;       /* const ring = new THREE.Mesh(new THREE.RingGeometry(6.0, 6.6, 40), mat('#e6d2ae')); */
+  --sl3-place-41: #d6e6f2;       /* cyl(g, 2.5, 2.7, 0.6, 24, '#d6e6f2', 0, 0.36, 0); */
+  --sl3-place-42: #8fdcf0;       /* const water = cyl(g, 2.2, 2.2, 0.1, 24, '#8fdcf0', 0, 0.62, 0, { transparent: true, opacit */
+  --sl3-place-43: #c8f1ff;       /* const dm = new THREE.MeshStandardMaterial({ color: '#c8f1ff', transparent: true, opacity:  */
+  --sl3-place-44: #8a6a4f;       /* box(b, 0.12, 0.5, 0.5, '#8a6a4f', -0.85, 0.25, 0); box(b, 0.12, 0.5, 0.5, '#8a6a4f', 0.85, */
+  --sl3-lamp-post: #5f6b85;      /* cyl(g, 0.08, 0.1, 2.6, 8, '#5f6b85', x, 1.3, z); */
+  --sl3-lamp-bulb: #fff4c8;      /* const l = sphere(g, 0.28, '#fff4c8', x, 2.75, z, { emissive: '#ffe08a', emissiveIntensity: */
+  --sl3-place-45: #f1dcb4;       /* const m = mat('#f1dcb4'); */
+  /* --- room3d.js --- */
+  --sl3-room-01: #f6e6d3;        /* scene.background = new THREE.Color('#f6e6d3'); */
+  --sl3-room-02: #fff4e6;        /* const hemi = new THREE.HemisphereLight('#fff4e6', '#e8d2b8', 1.75); */
+  --sl3-room-03: #e8d2b8;        /* const hemi = new THREE.HemisphereLight('#fff4e6', '#e8d2b8', 1.75); */
+  --sl3-room-04: #e7c49a;        /* const floor = box(scene, W, 0.3, D, '#e7c49a', 0, -0.15, 0); floor.castShadow = false; */
+  --sl3-room-05: #cf9f70;        /* for (let i = 1; i < 10; i++) { const l = box(scene, 0.035, 0.01, D, '#cf9f70', -W / 2 + i  */
+  --sl3-room-06: #d9a877;        /* const backWall = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: 0.3, bevelEnable */
+  --sl3-room-07: #c08d5e;        /* for (let i = 1; i < 8; i++) { const l = box(scene, W + 0.6, 0.03, 0.02, '#c08d5e', 0, i *  */
+  --sl3-room-08: #e0b384;        /* [-1, 1].forEach(s => { const sw = box(scene, 0.3, H, D + 0.3, '#e0b384', s * (W / 2 + 0.15 */
+  --sl3-room-09: #b97f52;        /* box(scene, W, 0.32, 0.08, '#b97f52', 0, 0.16, BACK + 0.04); */
+  --sl3-room-10: #fff6e6;        /* const frame = new THREE.Mesh(new THREE.TorusGeometry(WIN.r + 0.06, 0.12, 10, 36), mat('#ff */
+  --sl3-room-11: #9fd9e8;        /* cyl(cushion, 0.78, 0.84, 0.24, 22, '#9fd9e8', 0, 0.12, 0); */
+  --sl3-room-12: #c9eef6;        /* const cTop = cyl(cushion, 0.62, 0.62, 0.05, 22, '#c9eef6', 0, 0.26, 0); cTop.castShadow =  */
+  --sl3-room-13: #ffffff;        /* [0, 1, 2, 3].forEach(i => { const a = i / 4 * Math.PI * 2 + 0.4; sphere(cushion, 0.1, '#ff */
+  --sl3-room-14: #b48155;        /* box(tvG, 1.5, 0.62, 0.62, '#b48155', 0, 0.31, 0); */
+  --sl3-room-15: #3a3348;        /* box(tvG, 1.25, 0.82, 0.12, '#3a3348', 0, 1.06, -0.05); */
+  --sl3-room-16: #c48a5a;        /* box(desk, 0.95, 0.1, 1.8, '#c48a5a', 0, 0.85, 0); */
+  --sl3-room-17: #a87449;        /* [[-0.38, -0.8], [0.38, -0.8], [-0.38, 0.8], [0.38, 0.8]].forEach(([x, z]) => box(desk, 0.1 */
+  --sl3-room-18: #ff9fb6;        /* box(album, 0.55, 0.1, 0.7, '#ff9fb6', 0, 0.05, 0); */
+  --sl3-room-19: #ffef8a;        /* const albumGlow = new THREE.Mesh(new THREE.RingGeometry(0.5, 0.6, 28), new THREE.MeshBasic */
+  --sl3-room-20: #7cc77a;        /* sphere(desk, 0.16, '#7cc77a', 0.1, 1.08, -0.6, { flatShading: true }); */
+  --sl3-room-21: #f3e3c3;        /* cyl(tower, 0.75, 0.8, 0.14, 18, '#f3e3c3', 0, 0.07, 0); */
+  --sl3-room-22: #e8d2a6;        /* cyl(tower, 0.16, 0.16, 1.9, 10, '#e8d2a6', 0.25, 0.95, 0.1); */
+  --sl3-room-23: #ffd0e4;        /* cyl(tower, 0.6, 0.6, 0.12, 18, '#ffd0e4', -0.2, 1.2, -0.15); */
+  --sl3-room-24: #ffb4a8;        /* cyl(tower, 0.72, 0.72, 0.14, 20, '#ffb4a8', 0, TOWER.top - 0.07, 0); */
+  --sl3-room-25: #fff3e2;        /* const bed = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.13, 10, 22), mat('#fff3e2')); b */
+  --sl3-room-26: #ffd36e;        /* sphere(tower, 0.12, '#ffd36e', 0.55, 0.95, 0.3); */
+  --sl3-room-27: #f2efe8;        /* const sb = sphere(scratch, 0.55, '#f2efe8', 0, 0.42, 0); sb.scale.set(0.85, 0.72, 1.35); */
+  --sl3-room-28: #1f2533;        /* [-1, 1].forEach(s => sphere(scratch, 0.06, '#1f2533', s * 0.13, 0.7, 0.95)); */
+  --sl3-room-29: #d8b98a;        /* [-0.2, 0.05, 0.3].forEach(z => { const r = cyl(scratch, 0.5, 0.5, 0.1, 18, '#d8b98a', 0, 0 */
+  --sl3-room-30: #ffe7c2;        /* [[0.6, 2.75, 0.75, 0.9, '#ffe7c2'], [1.75, 2.95, 0.85, 0.7, '#d9f3d0'], [2.95, 2.65, 0.7,  */
+  --sl3-room-31: #d9f3d0;        /* [[0.6, 2.75, 0.75, 0.9, '#ffe7c2'], [1.75, 2.95, 0.85, 0.7, '#d9f3d0'], [2.95, 2.65, 0.7,  */
+  --sl3-room-32: #e6dcff;        /* [[0.6, 2.75, 0.75, 0.9, '#ffe7c2'], [1.75, 2.95, 0.85, 0.7, '#d9f3d0'], [2.95, 2.65, 0.7,  */
+  --sl3-room-33: #a5714a;        /* const door = box(scene, 0.12, 2.3, 1.2, '#a5714a', W / 2 - 0.02, 1.15, 2.4); door.castShad */
+  --sl3-room-34: #8a6a4f;        /* cyl(mail, 0.06, 0.06, 0.9, 8, '#8a6a4f', 0, 0.45, 0); */
+  --sl3-room-35: #ff8f7d;        /* box(mail, 0.5, 0.36, 0.34, '#ff8f7d', 0, 1.05, 0); */
+  --sl3-room-36: #ffd34d;        /* const flag = box(mail, 0.04, 0.3, 0.12, '#ffd34d', 0.27, 1.2, 0); flag.rotation.z = 0.3; */
+  --sl3-room-37: #fff0f6;        /* const rm2 = cyl(rug, 1.15, 1.15, 0.035, 30, '#fff0f6', 0, 0.02, 0); rm2.scale.z = 0.7; rm2 */
+  --sl3-room-38: #f7f0e6;        /* cyl(plant, 0.32, 0.25, 0.55, 12, '#f7f0e6', 0, 0.28, 0); */
+  --sl3-room-39: #8fd18a;        /* sphere(plant, 0.45, '#7cc77a', 0, 0.95, 0, { flatShading: true }); sphere(plant, 0.32, '#8 */
+  --sl3-room-40: #ffe08a;        /* const pf = cyl(pouf, 0.5, 0.5, 0.42, 18, '#ffe08a', 0, 0.21, 0); pf.scale.set(1, 1, 1); */
+  --sl3-room-41: #fff3c4;        /* cyl(pouf, 0.42, 0.42, 0.04, 18, '#fff3c4', 0, 0.43, 0); */
+  --sl3-room-42: #c9dcf0;        /* gr.addColorStop(0, win ? '#c9dcf0' : '#a9dcff'); gr.addColorStop(0.55, win ? '#eef5ff' : ' */
+  --sl3-room-43: #a9dcff;        /* gr.addColorStop(0, win ? '#c9dcf0' : '#a9dcff'); gr.addColorStop(0.55, win ? '#eef5ff' : ' */
+  --sl3-room-44: #eef5ff;        /* gr.addColorStop(0, win ? '#c9dcf0' : '#a9dcff'); gr.addColorStop(0.55, win ? '#eef5ff' : ' */
+  --sl3-room-45: #ffe3ef;        /* gr.addColorStop(0, win ? '#c9dcf0' : '#a9dcff'); gr.addColorStop(0.55, win ? '#eef5ff' : ' */
+  --sl3-room-46: #8ccbe0;        /* g.fillStyle = win ? '#8ccbe0' : '#7fd4ea'; g.fillRect(0, 150, 256, 106); */
+  --sl3-room-47: rgba(255,255,255,.55); /* g.fillStyle = 'rgba(255,255,255,.55)'; */
+  --sl3-room-48: #d6ecf6;        /* g.fillStyle = '#d6ecf6'; g.beginPath(); g.moveTo(x + w * 0.2, y - h * 0.7); g.lineTo(x + w */
+  --sl3-room-49: #ffb6cf;        /* g.fillStyle = win ? '#ffffff' : '#ffb6cf'; */
+  --sl3-room-50: #e3ecff;        /* hemi.color.set(win ? '#e3ecff' : '#fff4e6'); hemi.groundColor.set(win ? '#d6dbe6' : '#e8d2 */
+  --sl3-room-51: #d6dbe6;        /* hemi.color.set(win ? '#e3ecff' : '#fff4e6'); hemi.groundColor.set(win ? '#d6dbe6' : '#e8d2 */
+  --sl3-room-52: #e6efff;        /* sun.color.set(win ? '#e6efff' : '#fff0dc'); */
+  --sl3-room-53: #e6edf6;        /* scene.background.set(win ? '#e6edf6' : '#f6e6d3'); */
+  --sl3-room-54: #2a2436;        /* if (!tvOn) { g.fillStyle = '#2a2436'; g.fillRect(0, 0, 256, 160); g.fillStyle = 'rgba(255, */
+  --sl3-room-55: rgba(255,255,255,.08); /* if (!tvOn) { g.fillStyle = '#2a2436'; g.fillRect(0, 0, 256, 160); g.fillStyle = 'rgba(255, */
+  --sl3-room-56: #5cc8ea;        /* const gr = g.createLinearGradient(0, 0, 0, 160); gr.addColorStop(0, '#5cc8ea'); gr.addColo */
+  --sl3-room-57: #2a7fb8;        /* const gr = g.createLinearGradient(0, 0, 0, 160); gr.addColorStop(0, '#5cc8ea'); gr.addColo */
+  --sl3-room-58: #f7f9fc;        /* g.fillStyle = '#f7f9fc'; g.beginPath(); g.ellipse(x - 10, y, 44, 24, 0, 0, 7); g.fill(); g */
+  --sl3-room-59: rgba(255,160,180,.6); /* g.fillStyle = 'rgba(255,160,180,.6)'; g.beginPath(); g.arc(x + 14, y - 6, 4, 0, 7); g.arc( */
+  --sl3-room-60: #ffcf3d;        /* const ring = new THREE.Mesh(new THREE.RingGeometry(0.42, 0.56, 28), new THREE.MeshBasicMat */
+  --sl3-room-61: #f4a450;        /* const first = makeCat({ body: '#f4a450', belly: '#fff3e2', stripe: '#d9772f', scarf: '#2fb */
+  --sl3-room-62: #d9772f;        /* const first = makeCat({ body: '#f4a450', belly: '#fff3e2', stripe: '#d9772f', scarf: '#2fb */
+  --sl3-room-63: #2fb5ad;        /* const first = makeCat({ body: '#f4a450', belly: '#fff3e2', stripe: '#d9772f', scarf: '#2fb */
+  /* --- shop3d.js --- */
+  --sl3-shop-01: #fdeee6;        /* scene.background = new THREE.Color('#fdeee6'); */
+  --sl3-shop-02: #fff6ee;        /* scene.add(new THREE.HemisphereLight('#fff6ee', '#f0d8c4', 1.8)); */
+  --sl3-shop-03: #f0d8c4;        /* scene.add(new THREE.HemisphereLight('#fff6ee', '#f0d8c4', 1.8)); */
+  --sl3-shop-04: #f6e2c8;        /* room(scene, { w: 8, d: 7.6, h: 3.8, floor: '#f6e2c8', wall: '#fff1d6', side: '#ffe6c4', tr */
+  --sl3-shop-05: #fff1d6;        /* room(scene, { w: 8, d: 7.6, h: 3.8, floor: '#f6e2c8', wall: '#fff1d6', side: '#ffe6c4', tr */
+  --sl3-shop-06: #ffe6c4;        /* room(scene, { w: 8, d: 7.6, h: 3.8, floor: '#f6e2c8', wall: '#fff1d6', side: '#ffe6c4', tr */
+  --sl3-shop-07: #ff9e8f;        /* room(scene, { w: 8, d: 7.6, h: 3.8, floor: '#f6e2c8', wall: '#fff1d6', side: '#ffe6c4', tr */
+  --sl3-shop-08: #e8cba6;        /* room(scene, { w: 8, d: 7.6, h: 3.8, floor: '#f6e2c8', wall: '#fff1d6', side: '#ffe6c4', tr */
+  --sl3-shop-09: #ffe0d8;        /* for (let i = 0; i < 9; i++) { const s = box(scene, 0.45, 3.8, 0.02, i % 2 ? '#fff1d6' : '# */
+  --sl3-shop-10: #ffffff;        /* const a = box(scene, 0.8, 0.08, 1.2, i % 2 ? '#ffffff' : '#ff9e8f', -3.6 + i * 0.8, 3.05,  */
+  --sl3-shop-11: #ff8f7d;        /* sign(scene, '씰룩 상점', 2.6, 0.6, '#ff8f7d', '#ffffff', 0, 3.45, -3.7); */
+  --sl3-shop-12: #d8a676;        /* box(scene, 3.6, 1.0, 0.9, '#d8a676', COUNTER.x, 0.5, COUNTER.z); */
+  --sl3-shop-13: #fff6e6;        /* box(scene, 3.8, 0.1, 1.05, '#fff6e6', COUNTER.x, 1.05, COUNTER.z); */
+  --sl3-shop-14: #7ccfc5;        /* box(scene, 0.5, 0.35, 0.35, '#7ccfc5', 1.2, 1.28, COUNTER.z);                // 금전등록기 대신 조 */
+  --sl3-shop-15: #ffd0e4;        /* sphere(scene, 0.14, '#ffd0e4', 1.2, 1.5, COUNTER.z); */
+  --sl3-shop-16: #2fb5ad;        /* const clerk = makeSeal({ spots: true, bow: '#2fb5ad' }); */
+  --sl3-shop-17: #c49a6c;        /* cyl(scene, 0.5, 0.55, 0.55, 14, '#c49a6c', -0.55, 0.27, COUNTER.z - 0.75); */
+  --sl3-shop-18: #c48a5a;        /* [1.2, 2.1].forEach(y => box(scene, 0.5, 0.08, 2.6, '#c48a5a', s * 3.72, y, -1.3)); */
+  --sl3-shop-19: #ffd36e;        /* ['#ffd36e', '#9fe3d6', '#ffb4a8', '#c8a8ff'].forEach((c, i) => box(scene, 0.32, 0.32, 0.32 */
+  --sl3-shop-20: #9fe3d6;        /* ['#ffd36e', '#9fe3d6', '#ffb4a8', '#c8a8ff'].forEach((c, i) => box(scene, 0.32, 0.32, 0.32 */
+  --sl3-shop-21: #ffb4a8;        /* ['#ffd36e', '#9fe3d6', '#ffb4a8', '#c8a8ff'].forEach((c, i) => box(scene, 0.32, 0.32, 0.32 */
+  --sl3-shop-22: #c8a8ff;        /* ['#ffd36e', '#9fe3d6', '#ffb4a8', '#c8a8ff'].forEach((c, i) => box(scene, 0.32, 0.32, 0.32 */
+  /* --- theater3d.js --- */
+  --sl3-thea-01: #ffb4a8;        /* [-2.4, -2.2, '#ffb4a8', '모카'], [0, -2.2, '#ffe08a', null], [2.4, -2.2, '#b9e6ff', '설기'], */
+  --sl3-thea-02: #ffe08a;        /* [-2.4, -2.2, '#ffb4a8', '모카'], [0, -2.2, '#ffe08a', null], [2.4, -2.2, '#b9e6ff', '설기'], */
+  --sl3-thea-03: #b9e6ff;        /* [-2.4, -2.2, '#ffb4a8', '모카'], [0, -2.2, '#ffe08a', null], [2.4, -2.2, '#b9e6ff', '설기'], */
+  --sl3-thea-04: #c8b8ff;        /* [-3.2, -0.2, '#c8b8ff', null], [-1.1, -0.2, '#ffd0e4', '까미'], [1.1, -0.2, '#9fe3d6', 'ME'] */
+  --sl3-thea-05: #ffd0e4;        /* [-3.2, -0.2, '#c8b8ff', null], [-1.1, -0.2, '#ffd0e4', '까미'], [1.1, -0.2, '#9fe3d6', 'ME'] */
+  --sl3-thea-06: #9fe3d6;        /* [-3.2, -0.2, '#c8b8ff', null], [-1.1, -0.2, '#ffd0e4', '까미'], [1.1, -0.2, '#9fe3d6', 'ME'] */
+  --sl3-thea-07: #b98a62;        /* '모카': { body: '#b98a62', belly: '#f3e4d2', stripe: '#8f6443' }, */
+  --sl3-thea-08: #f3e4d2;        /* '모카': { body: '#b98a62', belly: '#f3e4d2', stripe: '#8f6443' }, */
+  --sl3-thea-09: #8f6443;        /* '모카': { body: '#b98a62', belly: '#f3e4d2', stripe: '#8f6443' }, */
+  --sl3-thea-10: #f6f3ee;        /* '설기': { body: '#f6f3ee', belly: '#ffffff' }, */
+  --sl3-thea-11: #ffffff;        /* '설기': { body: '#f6f3ee', belly: '#ffffff' }, */
+  --sl3-thea-12: #3a3640;        /* '까미': { body: '#3a3640', belly: '#f2f2f2' }, */
+  --sl3-thea-13: #f2f2f2;        /* '까미': { body: '#3a3640', belly: '#f2f2f2' }, */
+  --sl3-thea-14: #a9adbb;        /* '루나': { body: '#a9adbb', belly: '#eef0f5', stripe: '#8b90a0' } */
+  --sl3-thea-15: #eef0f5;        /* '루나': { body: '#a9adbb', belly: '#eef0f5', stripe: '#8b90a0' } */
+  --sl3-thea-16: #8b90a0;        /* '루나': { body: '#a9adbb', belly: '#eef0f5', stripe: '#8b90a0' } */
+  --sl3-thea-17: #e2b98a;        /* const deck = box(scene, 9.6, 0.12, 7.6, '#e2b98a', 0, 0.06, -0.2); deck.castShadow = false */
+  --sl3-thea-18: #c99a6a;        /* for (let i = 1; i < 12; i++) { const l = box(scene, 0.03, 0.01, 7.6, '#c99a6a', -4.8 + i * */
+  --sl3-thea-19: #a77b55;        /* const wood = '#a77b55', woodD = '#8a5f3e'; */
+  --sl3-thea-20: #8a5f3e;        /* const wood = '#a77b55', woodD = '#8a5f3e'; */
+  --sl3-thea-21: #ff9e8f;        /* const roofM = box(sg, SCREEN.w + 1.8, 0.18, 1.3, '#ff9e8f', 0, SCREEN.y + SCREEN.h / 2 + 0 */
+  --sl3-thea-22: #ffe59a;        /* const b = sphere(sg, 0.11, '#ffe59a', x, SCREEN.y + SCREEN.h / 2 + 0.05 - Math.sin(i / 12  */
+  --sl3-thea-23: #ffcf5a;        /* const b = sphere(sg, 0.11, '#ffe59a', x, SCREEN.y + SCREEN.h / 2 + 0.05 - Math.sin(i / 12  */
+  --sl3-thea-24: #ffef8a;        /* const glow = new THREE.Mesh(new THREE.RingGeometry(0.7, 0.86, 30), new THREE.MeshBasicMate */
+  --sl3-thea-25: #e3e9f2;        /* g.fillStyle = '#e3e9f2'; g.beginPath(); g.moveTo(0, 0); g.lineTo(-30, -16); g.lineTo(-26,  */
+  --sl3-thea-26: #f7f9fc;        /* g.fillStyle = '#f7f9fc'; g.beginPath(); g.ellipse(0, 10, 62, 34, 0, 0, Math.PI * 2); g.fil */
+  --sl3-thea-27: #1f2533;        /* g.fillStyle = '#1f2533'; */
+  --sl3-thea-28: #fff;           /* g.fillStyle = '#fff'; g.beginPath(); g.arc(41.5, -15.5, 1.5, 0, 7); g.arc(59.5, -15.5, 1.5 */
+  --sl3-thea-29: rgba(255,160,180,.6); /* g.fillStyle = 'rgba(255,160,180,.6)'; g.beginPath(); g.arc(34, -4, 5, 0, 7); g.arc(66, -4, */
+  --sl3-thea-30: #dfe6ef;        /* g.fillStyle = '#dfe6ef'; g.beginPath(); g.ellipse(18, 34, 16, 7, 0.4, 0, 7); g.fill(); */
+  --sl3-thea-31: #ffd34d;        /* if (crown) { g.fillStyle = '#ffd34d'; g.beginPath(); g.moveTo(32, -36); g.lineTo(36, -52); */
+  --sl3-thea-32: #5cc8ea;        /* const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#5cc8ea'); gr.addColorS */
+  --sl3-thea-33: #1e6fa8;        /* const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#5cc8ea'); gr.addColorS */
+  --sl3-thea-34: rgba(255,255,255,.08); /* g.fillStyle = 'rgba(255,255,255,.08)';                      // 빛줄기 */
+  --sl3-thea-35: #ffd36e;        /* g.fillStyle = '#ffd36e'; g.beginPath(); g.ellipse(f.x, y, 11 * f.s, 6 * f.s, 0, 0, 7); g.f */
+  --sl3-thea-36: rgba(255,255,255,.5); /* g.fillStyle = 'rgba(255,255,255,.5)'; */
+  --sl3-thea-37: #ffd6e8;        /* const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#ffd6e8'); gr.addColorS */
+  --sl3-thea-38: #fff2b8;        /* const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#ffd6e8'); gr.addColorS */
+  --sl3-thea-39: #ff8f7d;        /* g.fillStyle = ['#ff8f7d', '#7ccfc5', '#c8a8ff'][i]; g.beginPath(); g.arc(x, y, 20, 0, 7);  */
+  --sl3-thea-40: #7ccfc5;        /* g.fillStyle = ['#ff8f7d', '#7ccfc5', '#c8a8ff'][i]; g.beginPath(); g.arc(x, y, 20, 0, 7);  */
+  --sl3-thea-41: #c8a8ff;        /* g.fillStyle = ['#ff8f7d', '#7ccfc5', '#c8a8ff'][i]; g.beginPath(); g.arc(x, y, 20, 0, 7);  */
+  --sl3-thea-42: rgba(255,255,255,.7); /* g.strokeStyle = 'rgba(255,255,255,.7)'; g.lineWidth = 2; g.beginPath(); g.arc(x, y, 13, 0. */
+  --sl3-thea-43: #2b2458;        /* g.fillStyle = '#2b2458'; g.fillRect(0, 0, W, H); */
+  --sl3-thea-44: rgba(255,230,150,.55); /* const gr = g.createRadialGradient(256, 170, 10, 256, 170, 160); gr.addColorStop(0, 'rgba(2 */
+  --sl3-thea-45: rgba(255,230,150,0); /* const gr = g.createRadialGradient(256, 170, 10, 256, 170, 160); gr.addColorStop(0, 'rgba(2 */
+  /* --- village3d.js --- */
+  --sl3-bori-body: #f4a450;      /* const bori = makeCat({ body: '#f4a450', belly: '#fff3e2', stripe: '#d9772f', scarf: '#2fb5 */
+  --sl3-bori-belly: #fff3e2;     /* const bori = makeCat({ body: '#f4a450', belly: '#fff3e2', stripe: '#d9772f', scarf: '#2fb5 */
+  --sl3-bori-stripe: #d9772f;    /* const bori = makeCat({ body: '#f4a450', belly: '#fff3e2', stripe: '#d9772f', scarf: '#2fb5 */
+  --sl3-bori-scarf: #2fb5ad;     /* const bori = makeCat({ body: '#f4a450', belly: '#fff3e2', stripe: '#d9772f', scarf: '#2fb5 */
+  --sl3-tap-marker: #ff8f7d;     /* const marker = new THREE.Mesh(new THREE.RingGeometry(0.35, 0.55, 28), new THREE.MeshBasicM */
+  /* --- world.js --- */
+  --sl3-sky-top: #8fcfff;        /* grad.addColorStop(0, '#8fcfff'); */
+  --sl3-sky-mid: #cfeaff;        /* grad.addColorStop(0.55, '#cfeaff'); */
+  --sl3-sky-low: #ffe9f1;        /* grad.addColorStop(0.85, '#ffe9f1'); */
+  --sl3-sky-horizon: #fff3e0;    /* grad.addColorStop(1, '#fff3e0'); */
+  --sl3-earth: #d9b98c;          /* add(world, new THREE.CylinderGeometry(ISLAND_R + 0.6, ISLAND_R + 2.5, 1.6, 56), mat('#d9b9 */
+  --sl3-world-white: #ffffff;    /* const foam = new THREE.Mesh(new THREE.RingGeometry(28.6, 29.8, 72), new THREE.MeshBasicMat */
+  --sl3-rock: #c9ccd6;           /* const r = add(world, new THREE.DodecahedronGeometry(0.7 + (i % 2) * 0.4, 0), mat('#c9ccd6' */
+  --sl3-flower-1: #ff9fb6;       /* const flowerCols = ['#ff9fb6', '#ffd36e', '#ffffff', '#c8a8ff']; */
+  --sl3-flower-2: #ffd36e;       /* const flowerCols = ['#ff9fb6', '#ffd36e', '#ffffff', '#c8a8ff']; */
+  --sl3-flower-4: #c8a8ff;       /* const flowerCols = ['#ff9fb6', '#ffd36e', '#ffffff', '#c8a8ff']; */
+  --sl3-trunk: #a77b55;          /* add(g, new THREE.CylinderGeometry(0.22, 0.3, 1.4, 8), mat('#a77b55'), 0, 0.7, 0); */
+  --sl3-leaf-1: #7cc77a;         /* const greens = ['#7cc77a', '#8fd18a', '#6fbf86']; */
+  --sl3-leaf-2: #8fd18a;         /* const greens = ['#7cc77a', '#8fd18a', '#6fbf86']; */
+  --sl3-leaf-3: #6fbf86;         /* const greens = ['#7cc77a', '#8fd18a', '#6fbf86']; */
+  --sl3-coconut: #8a5a3c;        /* add(g, new THREE.SphereGeometry(0.2, 8, 6), mat('#8a5a3c'), 0.6, 3.3, 0.2); */
+}
+
+/* --- 직접 넣은 것 (캔버스 투명도·SVG 스티커·썸네일) --- */
+:root {
+  --sl3-kit-thumb: #ffffff; /* kit3d.js: 앨범·스티커 썸네일 그라데이션 시작 */
+  --sl3-thea-star: #fff0b4; /* theater3d.js: 프리미어관 스크린 반짝이는 별 */
+  --sl3-thea-flash: #ffffff; /* theater3d.js: 스크린 번쩍임 */
+  --sl3-rec-svg-01: #fbfcfe; /* record3d.js: 씰룩 스티커 그림(SVG) */
+  --sl3-rec-svg-02: #c9d3e0; /* record3d.js: 씰룩 스티커 그림(SVG) */
+  --sl3-rec-svg-03: #e6ecf4; /* record3d.js: 씰룩 스티커 그림(SVG) */
+  --sl3-rec-svg-04: #1f2533; /* record3d.js: 씰룩 스티커 그림(SVG) */
+  --sl3-rec-svg-05: #5b6472; /* record3d.js: 씰룩 스티커 그림(SVG) */
+  --sl3-rec-svg-06: #ffc2cf; /* record3d.js: 씰룩 스티커 그림(SVG) */
+  --sl3-rec-svg-07: #2fb5ad; /* record3d.js: 씰룩 스티커 그림(SVG) */
+  --sl3-rec-svg-08: #ff7f9c; /* record3d.js: 씰룩 스티커 그림(SVG) */
+  --sl3-rec-svg-09: #8aa0c8; /* record3d.js: 씰룩 스티커 그림(SVG) */
+}
+
+/* ===== 지도 일러스트 팔레트 (디자인 통일 3) — 준호 앱 media/art46.jpg = assets/web/town.jpg 에서 뽑음 =====
+   구역별로 잘라 4색으로 줄인 뒤 가장 많은 색을 기준으로, 3D 조명(톤매핑)에서 어두워지는 만큼 조금 밝힘. 장면 토큰(--sl3-grass 등)은 이 값을 var() 로 가리킴. */
+:root {
+  --sl3-ill-sky-top: #5f86b2;      /* 하늘 위 (가운데 위쪽) */
+  --sl3-ill-sky-mid: #9fb4c8;      /* 하늘 가운데 (오른쪽 수평선 위) */
+  --sl3-ill-sky-horizon: #ecd9c0;  /* 하늘 아래 (왼쪽 수평선, 따뜻한 빛) */
+  --sl3-ill-aurora-1: #7fd6bf;     /* 오로라 청록 (위 가운데·오른쪽 띠) */
+  --sl3-ill-aurora-2: #9a86d6;     /* 오로라 보라 (띠 가장자리) */
+  --sl3-ill-sea-far: #3f6b8e;      /* 먼 바다 (오른쪽 위) */
+  --sl3-ill-sea-near: #3f8f9a;     /* 가까운 바다 (왼쪽 아래) */
+  --sl3-ill-sea-shallow: #7cc4bb;  /* 해변 가까운 옥빛 */
+  --sl3-ill-sand: #dcbf91;         /* 모래 (해변 밝은 면) */
+  --sl3-ill-sand-shade: #b58c65;   /* 모래 그늘 */
+  --sl3-ill-grass: #9aa65f;        /* 잔디 (언덕 오른쪽) — 살짝 노란 올리브 */
+  --sl3-ill-grass-light: #b7b56f;  /* 잔디 밝은 얼룩 */
+  --sl3-ill-grass-dark: #6f7a45;   /* 잔디 짙은 얼룩 */
+  --sl3-ill-dirt: #b49a64;         /* 흙길 (언덕 길) */
+  --sl3-ill-stone: #bba68e;        /* 돌길 (분수 광장) */
+  --sl3-ill-stone-light: #cdbba4;
+  --sl3-ill-stone-dark: #9c8670;   /* 돌 틈 */
+  --sl3-ill-wood: #a8784f;         /* 나무 (부두·가판대) */
+  --sl3-ill-wood-light: #c9a47a;
+  --sl3-ill-wood-dark: #6e4b32;    /* 나무 기둥·그늘 */
+  --sl3-ill-wall: #dcc29a;         /* 오두막 회벽 */
+  --sl3-ill-roof-red: #8e4a3a;     /* 붉은 지붕 (오른쪽 집) */
+  --sl3-ill-roof-moss: #6f7038;    /* 이끼 지붕 */
+  --sl3-ill-roof-brown: #9a5f3c;   /* 갈색 지붕 (가운데 집) */
+  --sl3-ill-night-roof: #3d4a7a;   /* 천문대 밤빛 지붕 */
+  --sl3-ill-snow: #f1f5f7;         /* 눈 (왼쪽 구역) */
+  --sl3-ill-snow-shade: #b9cfdd;   /* 눈 그늘 (푸른 빛) */
+  --sl3-ill-ice: #8fc1d0;          /* 빙산·빙벽 */
+  --sl3-ill-cherry: #e8b2c2;       /* 벚꽃 */
+  --sl3-ill-cherry-deep: #c98aa2;
+  --sl3-ill-autumn: #d07338;       /* 단풍 주황 */
+  --sl3-ill-autumn-red: #a9472c;   /* 단풍 빨강 */
+  --sl3-ill-autumn-gold: #d6a75a;  /* 단풍 노랑·낙엽 */
+  --sl3-ill-pine: #4f6b5b;         /* 침엽수 */
+  --sl3-ill-rock: #66717a;         /* 바위·절벽 */
+  --sl3-ill-awning: #a9474a;       /* 상점 줄무늬 차양 빨강 */
+  --sl3-ill-awning-white: #f3ebe1; /* 상점 줄무늬 차양 흰색 */
+  --sl3-ill-lamp: #ffd98a;         /* 가로등·창 불빛 */
+  --sl3-ill-sun: #ffe3ad;          /* 주광 (따뜻한 노랑) */
+  --sl3-ill-fill: #9fb8e0;         /* 보조광 (푸른 빛) */
+  --sl3-ill-shadow: #2b3b5e;       /* 그림자 (검정 대신 남색) */
+}

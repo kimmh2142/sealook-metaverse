@@ -1,6 +1,7 @@
 /* 3D 씰룩 마을 — 캐릭터 (기본 도형으로 만든 저폴리 고양이·바다표범)
    외부 모델 없이 구·원뿔·원기둥·토러스만 사용. 앞쪽 = +Z. */
 import * as THREE from '../../lib/three/three.module.min.js';
+import { C } from './palette3d.js';
 
 const matCache = new Map();
 export function mat(color, opts = {}) {
@@ -16,7 +17,7 @@ function mesh(geo, material, x = 0, y = 0, z = 0) {
   return m;                            // 캐릭터는 실시간 그림자 대신 발밑 동그란 그림자(blob) 사용 → 휴대폰에서 가벼움
 }
 const blobGeo = new THREE.CircleGeometry(1, 28);
-const blobMat = new THREE.MeshBasicMaterial({ color: '#2c4a3a', transparent: true, opacity: 0.22, depthWrite: false });
+const blobMat = new THREE.MeshBasicMaterial({ color: C('char-01'), transparent: true, opacity: 0.22, depthWrite: false });
 function blob(root, r) {
   const b = new THREE.Mesh(blobGeo, blobMat);
   b.rotation.x = -Math.PI / 2; b.position.y = 0.03; b.scale.setScalar(r);
@@ -32,8 +33,8 @@ export function makeCat(c) {
   root.add(rig);
   const bod = new THREE.Group();       // 통통 튀기·숨쉬기
   rig.add(bod);
-  const fur = mat(c.body), belly = mat(c.belly || '#fff6ea'), pink = mat('#ff9fb0'), dark = mat('#2a2230');
-  const eyeMat = c.ownEyes ? new THREE.MeshStandardMaterial({ color: '#2a2230', roughness: 0.5 }) : dark;   // 보리: 눈 색이 바뀔 수 있음
+  const fur = mat(c.body), belly = mat(c.belly || C('char-02')), pink = mat(C('char-03')), dark = mat(C('char-04'));
+  const eyeMat = c.ownEyes ? new THREE.MeshStandardMaterial({ color: C('char-04'), roughness: 0.5 }) : dark;   // 보리: 눈 색이 바뀔 수 있음
   const eyes = [];
 
   const body = mesh(new THREE.SphereGeometry(0.55, 20, 14), fur, 0, 0.62, -0.05);
@@ -60,10 +61,10 @@ export function makeCat(c) {
     head.add(inner);
     const eye = mesh(new THREE.SphereGeometry(0.075, 12, 10), eyeMat, s * 0.19, 0.05, 0.47);
     head.add(eye); eyes.push(eye);
-    const shine = new THREE.Mesh(new THREE.SphereGeometry(0.025, 8, 6), mat('#ffffff', { emissive: '#ffffff', emissiveIntensity: 0.6 }));
+    const shine = new THREE.Mesh(new THREE.SphereGeometry(0.025, 8, 6), mat(C('char-05'), { emissive: C('char-05'), emissiveIntensity: 0.6 }));
     shine.position.set(s * 0.19 + 0.025, 0.08, 0.535);
     head.add(shine);
-    const blush = new THREE.Mesh(new THREE.CircleGeometry(0.08, 14), mat('#ff9aa8', { transparent: true, opacity: 0.55 }));
+    const blush = new THREE.Mesh(new THREE.CircleGeometry(0.08, 14), mat(C('char-06'), { transparent: true, opacity: 0.55 }));
     blush.position.set(s * 0.31, -0.08, 0.43); blush.rotation.y = s * 0.55;
     head.add(blush);
   });
@@ -99,7 +100,7 @@ export function makeCat(c) {
   /* 꼬리 줄무늬 3개 (기록에서 '발견'되면 보임) */
   const tailStripes = new THREE.Group();
   tailStripes.visible = false;
-  const tsm = mat(c.tailStripe || '#8a3a10');
+  const tsm = mat(c.tailStripe || C('char-07'));
   [0.42, 0.62, 0.82].forEach(t => {
     const ring = new THREE.Mesh(new THREE.TorusGeometry(0.092, 0.05, 6, 16), tsm);
     ring.position.copy(tailCurve.getPoint(t));
@@ -116,7 +117,7 @@ export function makeCat(c) {
     const end = mesh(new THREE.BoxGeometry(0.2, 0.42, 0.08), sc, 0.22, 0.75, 0.45);
     end.rotation.z = 0.15; end.rotation.x = 0.25;
     bod.add(end);
-    const stripeM = mat('#e9fffb');
+    const stripeM = mat(C('char-08'));
     const st = mesh(new THREE.BoxGeometry(0.21, 0.05, 0.09), stripeM, 0.22, 0.66, 0.475);
     st.rotation.copy(end.rotation);
     bod.add(st);
@@ -125,10 +126,10 @@ export function makeCat(c) {
   /* 태그 펜던트 (입구에서 태그 번호를 받으면 보임) */
   const pendant = new THREE.Group();
   pendant.visible = false;
-  const disc = mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.045, 18), mat('#ffd34d', { emissive: '#ffb800', emissiveIntensity: 0.35, metalness: 0.3, roughness: 0.4 }), 0, 0, 0);
+  const disc = mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.045, 18), mat(C('char-09'), { emissive: C('char-10'), emissiveIntensity: 0.35, metalness: 0.3, roughness: 0.4 }), 0, 0, 0);
   disc.rotation.x = Math.PI / 2;
   pendant.add(disc);
-  pendant.add(mesh(new THREE.TorusGeometry(0.04, 0.012, 6, 10), mat('#d9a400'), 0, 0.14, 0));
+  pendant.add(mesh(new THREE.TorusGeometry(0.04, 0.012, 6, 10), mat(C('char-11')), 0, 0.14, 0));
   pendant.position.set(-0.14, 0.74, 0.5); pendant.rotation.x = 0.2;
   bod.add(pendant);
 
@@ -149,8 +150,8 @@ export function setPose(cat, pose) { cat.userData.pose = pose || null; }
 export function applyLook(cat, look) {
   const u = cat.userData;
   u.tailStripes.visible = !!look.stripes;
-  u.eyeMat.color.set(look.eyes ? '#86d94a' : '#2a2230');
-  u.eyeMat.emissive.set(look.eyes ? '#3f8a12' : '#000000');
+  u.eyeMat.color.set(look.eyes ? C('char-12') : C('char-04'));
+  u.eyeMat.emissive.set(look.eyes ? C('char-13') : C('char-14'));
   u.eyeMat.emissiveIntensity = look.eyes ? 0.35 : 0;
   u.pendant.visible = !!look.tag;
 }
@@ -184,7 +185,7 @@ export function makeSeal(o = {}) {
   const root = new THREE.Group();
   const bod = new THREE.Group();
   root.add(bod);
-  const white = mat('#f7f9fc'), dark = mat('#1f2533'), grey = mat('#dfe6ef');
+  const white = mat(C('char-15')), dark = mat(C('char-16')), grey = mat(C('char-17'));
   const body = mesh(new THREE.SphereGeometry(0.7, 22, 16), white, 0, 0.6, 0);
   body.scale.set(0.95, 0.85, 1.45);
   bod.add(body);
@@ -192,13 +193,13 @@ export function makeSeal(o = {}) {
   bod.add(head);
   [-1, 1].forEach(s => {
     bod.add(mesh(new THREE.SphereGeometry(0.11, 12, 10), dark, s * 0.2, 1.12, 1.2));
-    const shine = new THREE.Mesh(new THREE.SphereGeometry(0.035, 8, 6), mat('#ffffff', { emissive: '#ffffff', emissiveIntensity: 0.6 }));
+    const shine = new THREE.Mesh(new THREE.SphereGeometry(0.035, 8, 6), mat(C('char-05'), { emissive: C('char-05'), emissiveIntensity: 0.6 }));
     shine.position.set(s * 0.2 + 0.04, 1.17, 1.3);
     bod.add(shine);
     const fl = mesh(new THREE.SphereGeometry(0.22, 12, 8), grey, s * 0.6, 0.35, 0.45);
     fl.scale.set(0.45, 0.25, 1); fl.rotation.y = s * 0.5;
     bod.add(fl);
-    const blush = new THREE.Mesh(new THREE.CircleGeometry(0.08, 14), mat('#ffb3c0', { transparent: true, opacity: 0.6 }));
+    const blush = new THREE.Mesh(new THREE.CircleGeometry(0.08, 14), mat(C('char-18'), { transparent: true, opacity: 0.6 }));
     blush.position.set(s * 0.33, 0.97, 1.15); blush.rotation.y = s * 0.5;
     bod.add(blush);
   });
@@ -207,7 +208,7 @@ export function makeSeal(o = {}) {
   tail.rotation.x = -Math.PI / 2; tail.scale.set(1.4, 1, 0.4);
   bod.add(tail);
   if (o.spots) {                       // 점박이(상점 점원)
-    const sp = mat('#9aa6b8');
+    const sp = mat(C('char-19'));
     [[0.35, 0.95, -0.2, 0.16], [-0.42, 0.8, 0.25, 0.12], [0.2, 0.62, -0.75, 0.13], [-0.25, 1.05, -0.55, 0.1], [0.28, 1.42, 0.65, 0.08], [-0.3, 1.38, 0.82, 0.07]].forEach(([x, y, z, r]) => {
       const d = mesh(new THREE.SphereGeometry(r, 10, 8), sp, x, y, z); d.scale.set(1, 0.5, 1); d.lookAt(0, 0.7, 0); bod.add(d);
     });
@@ -216,7 +217,7 @@ export function makeSeal(o = {}) {
     const hm = mat(o.hat);
     bod.add(mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.06, 20), hm, 0, 1.52, 0.68));
     bod.add(mesh(new THREE.CylinderGeometry(0.28, 0.3, 0.32, 20), hm, 0, 1.7, 0.68));
-    bod.add(mesh(new THREE.CylinderGeometry(0.305, 0.305, 0.08, 20), mat('#ffffff'), 0, 1.6, 0.68));
+    bod.add(mesh(new THREE.CylinderGeometry(0.305, 0.305, 0.08, 20), mat(C('char-05')), 0, 1.6, 0.68));
   }
   if (o.bow) {                         // 나비넥타이
     const bm = mat(o.bow);

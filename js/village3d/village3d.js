@@ -5,6 +5,7 @@
 import * as THREE from '../../lib/three/three.module.min.js';
 import { buildIsland, groundY, colliders, skyTexture, WALK_R } from './world.js';
 import { makeCat, animateCat, applyLook, setPose } from './characters.js';
+import { C } from './palette3d.js';
 
 const route = () => location.hash.replace('#', '');
 /* 디자인 통일 2: 준호 앱(SEALOOK ON)에서 들어왔을 때 (?from=on)
@@ -118,10 +119,10 @@ function init() {
   const camera = new THREE.PerspectiveCamera(52, 390 / 844, 0.1, 300);
 
   /* 보리: 주황 고양이 + 청록 목도리 (모든 장면에서 같은 보리) */
-  const bori = makeCat({ body: '#f4a450', belly: '#fff3e2', stripe: '#d9772f', scarf: '#2fb5ad', ownEyes: true });
+  const bori = makeCat({ body: C('bori-body'), belly: C('bori-belly'), stripe: C('bori-stripe'), scarf: C('bori-scarf'), ownEyes: true });
 
   /* 탭한 곳 표시 */
-  const marker = new THREE.Mesh(new THREE.RingGeometry(0.35, 0.55, 28), new THREE.MeshBasicMaterial({ color: '#ff8f7d', transparent: true, opacity: 0.001 }));
+  const marker = new THREE.Mesh(new THREE.RingGeometry(0.35, 0.55, 28), new THREE.MeshBasicMaterial({ color: C('tap-marker'), transparent: true, opacity: 0.001 }));
   marker.rotation.x = -Math.PI / 2;
 
   V = {
@@ -153,9 +154,9 @@ function init() {
 function buildVillage() {
   const scene = new THREE.Scene();
   scene.background = skyTexture();
-  scene.fog = new THREE.Fog('#ffeef3', 55, 120);
-  scene.add(new THREE.HemisphereLight('#e4f4ff', '#f3e2c4', 1.6));
-  const sun = new THREE.DirectionalLight('#fff0dc', 2.4);
+  scene.fog = new THREE.Fog(C('fog'), 55, 120);
+  scene.add(new THREE.HemisphereLight(C('light-sky'), C('light-ground'), 1.6));
+  const sun = new THREE.DirectionalLight(C('sun'), 2.4);
   sun.position.set(14, 26, 12);
   sun.castShadow = true;
   sun.shadow.mapSize.set(1024, 1024);

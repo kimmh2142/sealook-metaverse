@@ -6,6 +6,7 @@ import * as THREE from '../../lib/three/three.module.min.js';
 import { registerScene, walkTo, faceTo, placeTag, toScreen, setLook, fadeTo, sparkle, api, snap } from './village3d.js';
 import { makeSeal, animateSeal } from './characters.js';
 import { box, cyl, sphere, sign, baseScene, sea, div, mat, SAMPLES, sampleThumb } from './kit3d.js';
+import { C } from './palette3d.js';
 
 /* ---- 자동 재생 시간 설정 (ms) ---- */
 const DEMO = { intro: 1300, walk: 7000, pick: 650, upload: 1000, answer: 520, make: 450, loading: 1300, card: 2600 };   // 약 14초
@@ -24,55 +25,55 @@ const QS = [
 ];
 
 function build(V) {
-  const { scene } = baseScene({ fog: '#ffeef3', fogNear: 26, fogFar: 70, sunPos: [7, 15, 9], shadowR: 11 });
+  const { scene } = baseScene({ fog: C('fog'), fogNear: 26, fogFar: 70, sunPos: [7, 15, 9], shadowR: 11 });
   const ext = [], colliders = [], picks = [];
   const waves = sea(scene, 140, -0.45);
 
   /* 땅(뒤쪽) + 모래 + 선착장(앞쪽 바다 위로) */
-  const land = box(scene, 14, 1, 9, '#a8dc8c', 0, -0.5, -6.2); land.castShadow = false;
-  const sand = box(scene, 14.6, 0.9, 2.2, '#f7e4b6', 0, -0.52, -1.0); sand.castShadow = false;
+  const land = box(scene, 14, 1, 9, C('grass'), 0, -0.5, -6.2); land.castShadow = false;
+  const sand = box(scene, 14.6, 0.9, 2.2, C('sand'), 0, -0.52, -1.0); sand.castShadow = false;
   const pier = new THREE.Group(); scene.add(pier);
-  const deck = box(pier, 2.6, 0.16, 8, '#d8a676', 0, 0.02, 3.8); deck.castShadow = false;
-  for (let i = 0; i < 10; i++) { const l = box(pier, 2.6, 0.01, 0.04, '#b98a5c', 0, 0.105, 0.0 + i * 0.8); l.castShadow = false; }
-  [-1.2, 1.2].forEach(x => [1.2, 3.6, 6.0, 7.6].forEach(z => cyl(pier, 0.14, 0.14, 1.4, 8, '#8a6a4f', x, -0.3, z)));
-  [-1.25, 1.25].forEach(x => { box(pier, 0.08, 0.5, 7.4, '#c49a6c', x, 0.4, 4.0).castShadow = false; });
+  const deck = box(pier, 2.6, 0.16, 8, C('entr-01'), 0, 0.02, 3.8); deck.castShadow = false;
+  for (let i = 0; i < 10; i++) { const l = box(pier, 2.6, 0.01, 0.04, C('entr-02'), 0, 0.105, 0.0 + i * 0.8); l.castShadow = false; }
+  [-1.2, 1.2].forEach(x => [1.2, 3.6, 6.0, 7.6].forEach(z => cyl(pier, 0.14, 0.14, 1.4, 8, C('entr-03'), x, -0.3, z)));
+  [-1.25, 1.25].forEach(x => { box(pier, 0.08, 0.5, 7.4, C('entr-04'), x, 0.4, 4.0).castShadow = false; });
   /* 작은 배 */
   const boat = new THREE.Group(); boat.position.set(-2.3, -0.25, 6.4); scene.add(boat);
-  const hull = sphere(boat, 1, '#ff9e8f', 0, 0, 0); hull.scale.set(0.8, 0.35, 1.6);
-  box(boat, 1.1, 0.1, 2.2, '#fff3e2', 0, 0.28, 0).castShadow = false;
-  cyl(boat, 0.05, 0.05, 1.8, 6, '#8a6a4f', 0, 1.1, 0);
-  const sail = new THREE.Mesh(new THREE.ConeGeometry(0.7, 1.4, 3), mat('#ffffff')); sail.position.set(0, 1.3, 0.25); sail.scale.z = 0.08; sail.castShadow = true; boat.add(sail);
+  const hull = sphere(boat, 1, C('entr-05'), 0, 0, 0); hull.scale.set(0.8, 0.35, 1.6);
+  box(boat, 1.1, 0.1, 2.2, C('entr-06'), 0, 0.28, 0).castShadow = false;
+  cyl(boat, 0.05, 0.05, 1.8, 6, C('entr-03'), 0, 1.1, 0);
+  const sail = new THREE.Mesh(new THREE.ConeGeometry(0.7, 1.4, 3), mat(C('entr-07'))); sail.position.set(0, 1.3, 0.25); sail.scale.z = 0.08; sail.castShadow = true; boat.add(sail);
 
   /* 나무 부스 + 씰룩 안내원 */
   const booth = new THREE.Group(); booth.position.set(BOOTH.x, 0, BOOTH.z); scene.add(booth);
-  box(booth, 2.8, 1.1, 1.6, '#e2b98a', 0, 0.55, 0.2);                     // 카운터
-  box(booth, 3.0, 0.14, 1.8, '#c48a5a', 0, 1.15, 0.2);
-  box(booth, 2.8, 2.6, 0.2, '#d8a676', 0, 1.3, -0.9);                     // 뒷판
-  [-1.35, 1.35].forEach(x => box(booth, 0.18, 2.9, 0.18, '#a87449', x, 1.45, 0.9));
+  box(booth, 2.8, 1.1, 1.6, C('entr-08'), 0, 0.55, 0.2);                     // 카운터
+  box(booth, 3.0, 0.14, 1.8, C('entr-09'), 0, 1.15, 0.2);
+  box(booth, 2.8, 2.6, 0.2, C('entr-01'), 0, 1.3, -0.9);                     // 뒷판
+  [-1.35, 1.35].forEach(x => box(booth, 0.18, 2.9, 0.18, C('entr-10'), x, 1.45, 0.9));
   for (let i = 0; i < 6; i++) {                                            // 줄무늬 차양
-    const a = box(booth, 3.2 / 6, 0.1, 1.2, i % 2 ? '#ffffff' : '#7ccfc5', -1.6 + 3.2 / 12 + i * 3.2 / 6, 2.95, 0.75);
+    const a = box(booth, 3.2 / 6, 0.1, 1.2, i % 2 ? C('entr-07') : C('entr-11'), -1.6 + 3.2 / 12 + i * 3.2 / 6, 2.95, 0.75);
     a.rotation.x = 0.3;
   }
-  sign(booth, '씰룩 마을 입구 · 태그 발급', 2.7, 0.5, '#2fb5ad', '#ffffff', 0, 3.45, 0.55, 0.5);
-  const guide = makeSeal({ hat: '#2d3a6b', bow: '#ff8f7d' });
+  sign(booth, '씰룩 마을 입구 · 태그 발급', 2.7, 0.5, C('entr-12'), C('entr-07'), 0, 3.45, 0.55, 0.5);
+  const guide = makeSeal({ hat: C('entr-13'), bow: C('entr-14') });
   guide.scale.setScalar(0.72); guide.position.set(0, 0.45, -0.35); booth.add(guide);
-  const stamp = box(booth, 0.35, 0.18, 0.35, '#ff8f7d', 0.8, 1.31, 0.5);
+  const stamp = box(booth, 0.35, 0.18, 0.35, C('entr-14'), 0.8, 1.31, 0.5);
   booth.traverse(o => { if (o.isMesh) { o.userData.kind = 'booth'; picks.push(o); } });
   colliders.push({ x: BOOTH.x - 0.8, z: BOOTH.z + 0.3, r: 0.95 }, { x: BOOTH.x + 0.8, z: BOOTH.z + 0.3, r: 0.95 });
   /* 마을 쪽 아치 */
   const gate = new THREE.Group(); gate.position.set(-2.2, 0, -5.6); scene.add(gate);
-  [-1.1, 1.1].forEach(x => cyl(gate, 0.16, 0.18, 2.6, 8, '#c49a6c', x, 1.3, 0));
-  const arch = new THREE.Mesh(new THREE.TorusGeometry(1.1, 0.14, 8, 20, Math.PI), mat('#9fd9b0')); arch.position.y = 2.6; arch.castShadow = true; gate.add(arch);
-  sign(gate, '씰룩 마을 →', 1.6, 0.4, '#fff6e6', '#26344f', 0, 2.15, 0.2, 0.6);
+  [-1.1, 1.1].forEach(x => cyl(gate, 0.16, 0.18, 2.6, 8, C('entr-04'), x, 1.3, 0));
+  const arch = new THREE.Mesh(new THREE.TorusGeometry(1.1, 0.14, 8, 20, Math.PI), mat(C('entr-15'))); arch.position.y = 2.6; arch.castShadow = true; gate.add(arch);
+  sign(gate, '씰룩 마을 →', 1.6, 0.4, C('entr-16'), C('entr-17'), 0, 2.15, 0.2, 0.6);
   colliders.push({ x: -3.3, z: -5.6, r: 0.3 }, { x: -1.1, z: -5.6, r: 0.3 });
   /* 꽃·야자·바위 */
-  const fl = ['#ff9fb6', '#ffd36e', '#ffffff', '#c8a8ff'];
+  const fl = [C('entr-18'), C('entr-19'), C('entr-07'), C('entr-20')];
   for (let i = 0; i < 26; i++) { const x = -6 + (i * 2.37) % 12, z = -2.6 - (i * 1.73) % 5; if (Math.hypot(x - BOOTH.x, z - BOOTH.z) < 2.2 || Math.abs(x + 2.2) < 1.4) continue; sphere(scene, 0.12, fl[i % 4], x, 0.1, z).castShadow = false; }
   [[-5, -3.5], [5.6, -5.2]].forEach(([x, z], i) => {
     const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = i * 2; scene.add(g);
-    for (let k = 0; k < 5; k++) { const s = cyl(g, 0.2, 0.24, 0.7, 7, k % 2 ? '#b88a5c' : '#a77b55', k * 0.12, 0.35 + k * 0.66, 0); s.rotation.z = -0.12; }
+    for (let k = 0; k < 5; k++) { const s = cyl(g, 0.2, 0.24, 0.7, 7, k % 2 ? C('palm-trunk') : C('entr-21'), k * 0.12, 0.35 + k * 0.66, 0); s.rotation.z = -0.12; }
     for (let k = 0; k < 6; k++) {
-      const leaf = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.06, 2.0), mat('#6cc58a', { flatShading: true }));
+      const leaf = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.06, 2.0), mat(C('palm-leaf'), { flatShading: true }));
       leaf.geometry.translate(0, 0, 1.0); leaf.position.set(0.6, 3.5, 0); leaf.rotation.set(0.45, k / 6 * Math.PI * 2, 0); leaf.castShadow = true; g.add(leaf);
     }
     colliders.push({ x, z, r: 0.6 });

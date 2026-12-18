@@ -1,6 +1,7 @@
 /* 3D 씰룩 마을 — 섬·바다·하늘·나무 (기본 도형 저폴리) */
 import * as THREE from '../../lib/three/three.module.min.js';
 import { mat } from './characters.js';
+import { C } from './palette3d.js';
 
 export const ISLAND_R = 22;        // 잔디 반지름
 export const WALK_R = 25.5;        // 걸을 수 있는 최대 반지름(모래 끝)
@@ -24,10 +25,10 @@ export function skyTexture() {
   c.width = 4; c.height = 256;
   const g = c.getContext('2d');
   const grad = g.createLinearGradient(0, 0, 0, 256);
-  grad.addColorStop(0, '#8fcfff');
-  grad.addColorStop(0.55, '#cfeaff');
-  grad.addColorStop(0.85, '#ffe9f1');
-  grad.addColorStop(1, '#fff3e0');
+  grad.addColorStop(0, C('sky-top'));
+  grad.addColorStop(0.55, C('sky-mid'));
+  grad.addColorStop(0.85, C('sky-low'));
+  grad.addColorStop(1, C('sky-horizon'));
   g.fillStyle = grad; g.fillRect(0, 0, 4, 256);
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
@@ -39,23 +40,23 @@ export function buildIsland(scene) {
   scene.add(world);
 
   /* 잔디 · 흙 옆면 */
-  const grass = add(world, new THREE.CylinderGeometry(ISLAND_R, ISLAND_R + 0.6, 1.2, 56), mat('#a8dc8c'), 0, -0.6, 0, false);
+  const grass = add(world, new THREE.CylinderGeometry(ISLAND_R, ISLAND_R + 0.6, 1.2, 56), mat(C('grass')), 0, -0.6, 0, false);
   grass.receiveShadow = true;
-  add(world, new THREE.CylinderGeometry(ISLAND_R + 0.6, ISLAND_R + 2.5, 1.6, 56), mat('#d9b98c'), 0, -2.0, 0, false);
+  add(world, new THREE.CylinderGeometry(ISLAND_R + 0.6, ISLAND_R + 2.5, 1.6, 56), mat(C('earth')), 0, -2.0, 0, false);
   /* 모래 해변 */
-  const sand = add(world, new THREE.CylinderGeometry(27.5, 29, 1.2, 64), mat('#f7e4b6'), 0, -0.76, 0, false);
+  const sand = add(world, new THREE.CylinderGeometry(27.5, 29, 1.2, 64), mat(C('sand')), 0, -0.76, 0, false);
   sand.receiveShadow = true;
 
   /* 바다: 잔잔한 물결 (꼭짓점을 매 프레임 조금씩 움직임) */
   const seaGeo = new THREE.PlaneGeometry(220, 220, 48, 48);
   seaGeo.rotateX(-Math.PI / 2);
-  const sea = new THREE.Mesh(seaGeo, new THREE.MeshStandardMaterial({ color: '#7fd4ea', roughness: 0.35, metalness: 0.05, transparent: true, opacity: 0.92, flatShading: true }));
+  const sea = new THREE.Mesh(seaGeo, new THREE.MeshStandardMaterial({ color: C('sea'), roughness: 0.35, metalness: 0.05, transparent: true, opacity: 0.92, flatShading: true }));
   sea.position.y = -0.62;
   sea.receiveShadow = true;
   world.add(sea);
   const base = seaGeo.attributes.position.array.slice();
   /* 해변 거품 띠 */
-  const foam = new THREE.Mesh(new THREE.RingGeometry(28.6, 29.8, 72), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.55 }));
+  const foam = new THREE.Mesh(new THREE.RingGeometry(28.6, 29.8, 72), new THREE.MeshBasicMaterial({ color: C('world-white'), transparent: true, opacity: 0.55 }));
   foam.rotation.x = -Math.PI / 2; foam.position.y = -0.5;
   world.add(foam);
 
@@ -64,10 +65,10 @@ export function buildIsland(scene) {
   treeSpots.forEach(([x, z], i) => tree(world, x, z, 0.85 + (i % 3) * 0.18, i));
   [[23.5, 8], [-23, 10], [10, 23.2], [-14, -21], [21, -12.5]].forEach(([x, z], i) => palm(world, x, z, i));
   [[24.5, -4], [-24.6, -6], [-5, 24.8], [17, 18.2], [2, -25]].forEach(([x, z], i) => {
-    const r = add(world, new THREE.DodecahedronGeometry(0.7 + (i % 2) * 0.4, 0), mat('#c9ccd6', { flatShading: true }), x, -0.1, z);
+    const r = add(world, new THREE.DodecahedronGeometry(0.7 + (i % 2) * 0.4, 0), mat(C('rock'), { flatShading: true }), x, -0.1, z);
     r.rotation.set(i, i * 2, 0);
   });
-  const flowerCols = ['#ff9fb6', '#ffd36e', '#ffffff', '#c8a8ff'];
+  const flowerCols = [C('flower-1'), C('flower-2'), C('world-white'), C('flower-4')];
   for (let i = 0; i < 70; i++) {
     const a = i * 2.4, r = 8.5 + (i * 7.3) % 12.5;
     const x = Math.cos(a) * r, z = Math.sin(a) * r;
@@ -77,7 +78,7 @@ export function buildIsland(scene) {
   const clouds = [];
   for (let i = 0; i < 7; i++) {
     const c = new THREE.Group();
-    const cm = mat('#ffffff', { roughness: 1 });
+    const cm = mat(C('world-white'), { roughness: 1 });
     [[0, 0, 0, 2.2], [2, -0.3, 0.4, 1.6], [-2, -0.4, -0.2, 1.5], [0.8, 0.8, 0, 1.4]].forEach(([x, y, z, r]) => {
       const s = new THREE.Mesh(new THREE.SphereGeometry(r, 14, 10), cm);
       s.position.set(x, y, z); c.add(s);
@@ -111,15 +112,15 @@ export function buildIsland(scene) {
 function tree(parent, x, z, s, i) {
   const g = new THREE.Group();
   g.position.set(x, 0, z); g.scale.setScalar(s);
-  add(g, new THREE.CylinderGeometry(0.22, 0.3, 1.4, 8), mat('#a77b55'), 0, 0.7, 0);
-  const greens = ['#7cc77a', '#8fd18a', '#6fbf86'];
+  add(g, new THREE.CylinderGeometry(0.22, 0.3, 1.4, 8), mat(C('trunk')), 0, 0.7, 0);
+  const greens = [C('leaf-1'), C('leaf-2'), C('leaf-3')];
   if (i % 2) {
     add(g, new THREE.IcosahedronGeometry(1.3, 1), mat(greens[i % 3], { flatShading: true }), 0, 2.2, 0);
     add(g, new THREE.IcosahedronGeometry(0.9, 1), mat(greens[(i + 1) % 3], { flatShading: true }), 0.5, 3.0, 0.2);
   } else {
     add(g, new THREE.ConeGeometry(1.4, 2.0, 7), mat(greens[i % 3], { flatShading: true }), 0, 2.2, 0);
     add(g, new THREE.ConeGeometry(1.05, 1.6, 7), mat(greens[(i + 1) % 3], { flatShading: true }), 0, 3.2, 0);
-    const snow = add(g, new THREE.ConeGeometry(0.5, 0.6, 7), mat('#ffffff', { flatShading: true }), 0, 3.85, 0);
+    const snow = add(g, new THREE.ConeGeometry(0.5, 0.6, 7), mat(C('world-white'), { flatShading: true }), 0, 3.85, 0);
     snow.castShadow = false;
   }
   parent.add(g);
@@ -131,16 +132,16 @@ function palm(parent, x, z, i) {
   g.position.set(x, -0.15, z);
   g.rotation.y = i * 1.3;
   for (let k = 0; k < 5; k++) {
-    const seg = add(g, new THREE.CylinderGeometry(0.2, 0.24, 0.7, 7), mat(k % 2 ? '#b88a5c' : '#a77b55'), k * 0.12, 0.35 + k * 0.66, 0);
+    const seg = add(g, new THREE.CylinderGeometry(0.2, 0.24, 0.7, 7), mat(k % 2 ? C('palm-trunk') : C('trunk')), k * 0.12, 0.35 + k * 0.66, 0);
     seg.rotation.z = -0.12;
   }
-  const leafM = mat('#6cc58a', { flatShading: true });
+  const leafM = mat(C('palm-leaf'), { flatShading: true });
   for (let k = 0; k < 6; k++) {
     const leaf = add(g, new THREE.BoxGeometry(0.5, 0.06, 2.0), leafM, 0.6, 3.5, 0);
     leaf.geometry.translate(0, 0, 1.0);
     leaf.rotation.set(0.45, k / 6 * Math.PI * 2, 0);
   }
-  add(g, new THREE.SphereGeometry(0.2, 8, 6), mat('#8a5a3c'), 0.6, 3.3, 0.2);
+  add(g, new THREE.SphereGeometry(0.2, 8, 6), mat(C('coconut')), 0.6, 3.3, 0.2);
   parent.add(g);
   colliders.push({ x, z, r: 0.6 });
 }

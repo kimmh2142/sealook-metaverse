@@ -3,12 +3,13 @@ import * as THREE from '../../lib/three/three.module.min.js';
 import { makeCat, animateCat, makeSeal, animateSeal } from './characters.js';
 import { colliders, groundY } from './world.js';
 import { onInit, toScreen } from './village3d.js';
+import { C } from './palette3d.js';
 
 const NEIGHBORS = [
-  { name: '모카', body: '#b98a62', belly: '#f3e4d2', stripe: '#8f6443', x: -5, z: 5 },
-  { name: '설기', body: '#f6f3ee', belly: '#ffffff', x: 6, z: -6 },
-  { name: '까미', body: '#3a3640', belly: '#f2f2f2', x: -7, z: -7 },
-  { name: '루나', body: '#a9adbb', belly: '#eef0f5', stripe: '#8b90a0', x: 7.5, z: 5.5 }
+  { name: '모카', body: C('npc-01'), belly: C('npc-02'), stripe: C('npc-03'), x: -5, z: 5 },
+  { name: '설기', body: C('npc-04'), belly: C('npc-05'), x: 6, z: -6 },
+  { name: '까미', body: C('npc-06'), belly: C('npc-07'), x: -7, z: -7 },
+  { name: '루나', body: C('npc-08'), belly: C('npc-09'), stripe: C('npc-10'), x: 7.5, z: 5.5 }
 ];
 const LINES = ['햇살 좋다~ ☀️', '오늘 씰룩 봤어?', '분수 시원해 💦', '극장 갈 사람? 🎬', '냐옹 🐾', '조개 주웠다 🐚', '낮잠 자고 싶다…', '오늘도 반가워!'];
 const SEAL_LINES = ['씰룩~ 💙', '둥실둥실', '반가워요!'];

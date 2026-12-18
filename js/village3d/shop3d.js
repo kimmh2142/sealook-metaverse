@@ -7,6 +7,7 @@ import { registerScene, walkTo, faceTo, placeTag, setLook, fadeTo, sparkle, demo
 import { makeSeal, animateSeal } from './characters.js';
 import { ITEMS, makeGood } from './goods3d.js';
 import { box, cyl, sphere, sign, room, div, mat } from './kit3d.js';
+import { C } from './palette3d.js';
 
 /* ---- 자동 재생 시간 설정 (ms) ---- */
 /* 상점(입장 → 데려가기 → 확인 카드) 약 12초, 15초 안쪽. 자동 재생에선 선반을 걸어 다니지 않음:
@@ -32,9 +33,9 @@ function josa(w) { const c = w.charCodeAt(w.length - 1) - 0xac00; return c >= 0 
 
 function build(V) {
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color('#fdeee6');
-  scene.add(new THREE.HemisphereLight('#fff6ee', '#f0d8c4', 1.8));
-  const sun = new THREE.DirectionalLight('#fff0dc', 1.9);
+  scene.background = new THREE.Color(C('shop-01'));
+  scene.add(new THREE.HemisphereLight(C('shop-02'), C('shop-03'), 1.8));
+  const sun = new THREE.DirectionalLight(C('sun'), 1.9);
   sun.position.set(5, 11, 8); sun.castShadow = true;
   sun.shadow.mapSize.set(1024, 1024);
   Object.assign(sun.shadow.camera, { left: -7, right: 7, top: 7, bottom: -7, near: 1, far: 40 });
@@ -42,34 +43,34 @@ function build(V) {
   scene.add(sun);
   const ext = [], colliders = [];
 
-  room(scene, { w: 8, d: 7.6, h: 3.8, floor: '#f6e2c8', wall: '#fff1d6', side: '#ffe6c4', trim: '#ff9e8f', planks: 10, plankLine: '#e8cba6' });
+  room(scene, { w: 8, d: 7.6, h: 3.8, floor: C('shop-04'), wall: C('shop-05'), side: C('shop-06'), trim: C('shop-07'), planks: 10, plankLine: C('shop-08') });
   /* 벽 줄무늬 + 안쪽 줄무늬 차양 */
-  for (let i = 0; i < 9; i++) { const s = box(scene, 0.45, 3.8, 0.02, i % 2 ? '#fff1d6' : '#ffe0d8', -3.6 + i * 0.9, 1.9, -3.78); s.castShadow = false; }
+  for (let i = 0; i < 9; i++) { const s = box(scene, 0.45, 3.8, 0.02, i % 2 ? C('shop-05') : C('shop-09'), -3.6 + i * 0.9, 1.9, -3.78); s.castShadow = false; }
   for (let i = 0; i < 10; i++) {
-    const a = box(scene, 0.8, 0.08, 1.2, i % 2 ? '#ffffff' : '#ff9e8f', -3.6 + i * 0.8, 3.05, -3.2);
+    const a = box(scene, 0.8, 0.08, 1.2, i % 2 ? C('shop-10') : C('shop-07'), -3.6 + i * 0.8, 3.05, -3.2);
     a.rotation.x = 0.38;
   }
-  sign(scene, '씰룩 상점', 2.6, 0.6, '#ff8f7d', '#ffffff', 0, 3.45, -3.7);
+  sign(scene, '씰룩 상점', 2.6, 0.6, C('shop-11'), C('shop-10'), 0, 3.45, -3.7);
   /* 카운터 + 점박이 씰룩 점원 */
-  box(scene, 3.6, 1.0, 0.9, '#d8a676', COUNTER.x, 0.5, COUNTER.z);
-  box(scene, 3.8, 0.1, 1.05, '#fff6e6', COUNTER.x, 1.05, COUNTER.z);
-  box(scene, 0.5, 0.35, 0.35, '#7ccfc5', 1.2, 1.28, COUNTER.z);                // 금전등록기 대신 조개 상자
-  sphere(scene, 0.14, '#ffd0e4', 1.2, 1.5, COUNTER.z);
-  const clerk = makeSeal({ spots: true, bow: '#2fb5ad' });
+  box(scene, 3.6, 1.0, 0.9, C('shop-12'), COUNTER.x, 0.5, COUNTER.z);
+  box(scene, 3.8, 0.1, 1.05, C('shop-13'), COUNTER.x, 1.05, COUNTER.z);
+  box(scene, 0.5, 0.35, 0.35, C('shop-14'), 1.2, 1.28, COUNTER.z);                // 금전등록기 대신 조개 상자
+  sphere(scene, 0.14, C('shop-15'), 1.2, 1.5, COUNTER.z);
+  const clerk = makeSeal({ spots: true, bow: C('shop-16') });
   clerk.scale.setScalar(0.72); clerk.position.set(-0.55, 0.55, COUNTER.z - 0.75);
   scene.add(clerk);
-  cyl(scene, 0.5, 0.55, 0.55, 14, '#c49a6c', -0.55, 0.27, COUNTER.z - 0.75);
+  cyl(scene, 0.5, 0.55, 0.55, 14, C('shop-17'), -0.55, 0.27, COUNTER.z - 0.75);
   colliders.push({ x: -1.1, z: COUNTER.z, r: 0.75 }, { x: 0, z: COUNTER.z, r: 0.75 }, { x: 1.1, z: COUNTER.z, r: 0.75 });
   /* 벽 선반 (장식) */
   [-1, 1].forEach(s => {
-    [1.2, 2.1].forEach(y => box(scene, 0.5, 0.08, 2.6, '#c48a5a', s * 3.72, y, -1.3));
-    ['#ffd36e', '#9fe3d6', '#ffb4a8', '#c8a8ff'].forEach((c, i) => box(scene, 0.32, 0.32, 0.32, c, s * 3.7, 1.42 + (i % 2) * 0.9, -2.2 + i * 0.6));
+    [1.2, 2.1].forEach(y => box(scene, 0.5, 0.08, 2.6, C('shop-18'), s * 3.72, y, -1.3));
+    [C('shop-19'), C('shop-20'), C('shop-21'), C('shop-22')].forEach((c, i) => box(scene, 0.32, 0.32, 0.32, c, s * 3.7, 1.42 + (i % 2) * 0.9, -2.2 + i * 0.6));
   });
 
   /* ---- 진열대 위 상품 6개 ---- */
   const layer = div('v3d-labels'); layer.dataset.for = 'shop';
   const goods = [];
-  function stand(x, z) { cyl(scene, 0.55, 0.6, 0.7, 16, '#fff6e6', x, 0.35, z); cyl(scene, 0.62, 0.62, 0.06, 16, '#ff9e8f', x, 0.72, z); colliders.push({ x, z, r: 0.55 }); }
+  function stand(x, z) { cyl(scene, 0.55, 0.6, 0.7, 16, C('shop-13'), x, 0.35, z); cyl(scene, 0.62, 0.62, 0.06, 16, C('shop-07'), x, 0.72, z); colliders.push({ x, z, r: 0.55 }); }
   function good(id, x, z, makeFn) {
     stand(x, z);
     const g = new THREE.Group(); g.position.set(x, 0.76, z); scene.add(g);

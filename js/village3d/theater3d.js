@@ -6,21 +6,22 @@ import * as THREE from '../../lib/three/three.module.min.js';
 import { registerScene, walkTo, face, placeTag, toScreen } from './village3d.js';
 import { makeCat, animateCat, setPose } from './characters.js';
 import { box, cyl, sphere, baseScene, sea, canvasTex, div, nameTag, bubble, mat } from './kit3d.js';
+import { C, CA } from './palette3d.js';
 
 /* ---- 자동 재생 시간 설정 (ms) ---- */
 const DEMO = { intro: 1200, sit: 7000, between: 600, cheer: 2200, tab: 1600, outro: 1300 };
 
 const SCREEN = { w: 6.4, h: 3.6, y: 3.0, z: -7 };
 const CUSHIONS = [                     // [x, z, 색, 앉은 이웃]
-  [-2.4, -2.2, '#ffb4a8', '모카'], [0, -2.2, '#ffe08a', null], [2.4, -2.2, '#b9e6ff', '설기'],
-  [-3.2, -0.2, '#c8b8ff', null], [-1.1, -0.2, '#ffd0e4', '까미'], [1.1, -0.2, '#9fe3d6', 'ME'], [3.2, -0.2, '#ffe08a', '루나'],
-  [-2.4, 1.8, '#b9e6ff', null], [0, 1.8, '#ffb4a8', null], [2.4, 1.8, '#c8b8ff', null]
+  [-2.4, -2.2, C('thea-01'), '모카'], [0, -2.2, C('thea-02'), null], [2.4, -2.2, C('thea-03'), '설기'],
+  [-3.2, -0.2, C('thea-04'), null], [-1.1, -0.2, C('thea-05'), '까미'], [1.1, -0.2, C('thea-06'), 'ME'], [3.2, -0.2, C('thea-02'), '루나'],
+  [-2.4, 1.8, C('thea-03'), null], [0, 1.8, C('thea-01'), null], [2.4, 1.8, C('thea-04'), null]
 ];
 const NEIGHBORS = {
-  '모카': { body: '#b98a62', belly: '#f3e4d2', stripe: '#8f6443' },
-  '설기': { body: '#f6f3ee', belly: '#ffffff' },
-  '까미': { body: '#3a3640', belly: '#f2f2f2' },
-  '루나': { body: '#a9adbb', belly: '#eef0f5', stripe: '#8b90a0' }
+  '모카': { body: C('thea-07'), belly: C('thea-08'), stripe: C('thea-09') },
+  '설기': { body: C('thea-10'), belly: C('thea-11') },
+  '까미': { body: C('thea-12'), belly: C('thea-13') },
+  '루나': { body: C('thea-14'), belly: C('thea-15'), stripe: C('thea-16') }
 };
 const HALLS = [
   { id: 'sea', name: '씰룩관' },
@@ -30,22 +31,22 @@ const HALLS = [
 const REACTS = [['👋', '인사하기'], ['🐚', '조개'], ['💙', '하트'], ['🎫', '관람 티켓']];
 
 function build(V) {
-  const { scene } = baseScene({ fog: '#ffeef3', fogNear: 28, fogFar: 70, sunPos: [6, 14, 9], shadowR: 11 });
+  const { scene } = baseScene({ fog: C('fog'), fogNear: 28, fogFar: 70, sunPos: [6, 14, 9], shadowR: 11 });
   const ext = [], colliders = [];
   const waves = sea(scene, 120, -0.45);
 
   /* 모래사장 + 나무 데크 */
-  const sand = cyl(scene, 13, 14, 0.6, 40, '#f7e4b6', 0, -0.3, 0); sand.castShadow = false;
-  const deck = box(scene, 9.6, 0.12, 7.6, '#e2b98a', 0, 0.06, -0.2); deck.castShadow = false;
-  for (let i = 1; i < 12; i++) { const l = box(scene, 0.03, 0.01, 7.6, '#c99a6a', -4.8 + i * 0.8, 0.125, -0.2); l.castShadow = false; }
+  const sand = cyl(scene, 13, 14, 0.6, 40, C('sand'), 0, -0.3, 0); sand.castShadow = false;
+  const deck = box(scene, 9.6, 0.12, 7.6, C('thea-17'), 0, 0.06, -0.2); deck.castShadow = false;
+  for (let i = 1; i < 12; i++) { const l = box(scene, 0.03, 0.01, 7.6, C('thea-18'), -4.8 + i * 0.8, 0.125, -0.2); l.castShadow = false; }
 
   /* 나무 프레임 큰 스크린 */
   const sg = new THREE.Group(); sg.position.set(0, 0, SCREEN.z); scene.add(sg);
-  const wood = '#a77b55', woodD = '#8a5f3e';
+  const wood = C('thea-19'), woodD = C('thea-20');
   [-1, 1].forEach(s => { box(sg, 0.4, SCREEN.y + SCREEN.h / 2 + 0.6, 0.4, wood, s * (SCREEN.w / 2 + 0.3), (SCREEN.y + SCREEN.h / 2 + 0.6) / 2, 0); });
   box(sg, SCREEN.w + 1.4, 0.4, 0.5, woodD, 0, SCREEN.y + SCREEN.h / 2 + 0.35, 0);
   box(sg, SCREEN.w + 0.6, 0.3, 0.4, woodD, 0, SCREEN.y - SCREEN.h / 2 - 0.2, 0);
-  const roofM = box(sg, SCREEN.w + 1.8, 0.18, 1.3, '#ff9e8f', 0, SCREEN.y + SCREEN.h / 2 + 0.7, 0.25); roofM.rotation.x = -0.12;
+  const roofM = box(sg, SCREEN.w + 1.8, 0.18, 1.3, C('thea-21'), 0, SCREEN.y + SCREEN.h / 2 + 0.7, 0.25); roofM.rotation.x = -0.12;
   const scr = canvasTex(512, 288);
   const screen = new THREE.Mesh(new THREE.PlaneGeometry(SCREEN.w, SCREEN.h), new THREE.MeshBasicMaterial({ map: scr.tex, toneMapped: false }));
   screen.position.set(0, SCREEN.y, 0.22); sg.add(screen);
@@ -53,7 +54,7 @@ function build(V) {
   const bulbs = [];
   for (let i = 0; i < 13; i++) {
     const x = -SCREEN.w / 2 - 0.4 + i * (SCREEN.w + 0.8) / 12;
-    const b = sphere(sg, 0.11, '#ffe59a', x, SCREEN.y + SCREEN.h / 2 + 0.05 - Math.sin(i / 12 * Math.PI) * 0.0, 0.5, { emissive: '#ffcf5a', emissiveIntensity: 1 });
+    const b = sphere(sg, 0.11, C('thea-22'), x, SCREEN.y + SCREEN.h / 2 + 0.05 - Math.sin(i / 12 * Math.PI) * 0.0, 0.5, { emissive: C('thea-23'), emissiveIntensity: 1 });
     b.castShadow = false; bulbs.push(b);
   }
   colliders.push({ x: -SCREEN.w / 2 - 0.3, z: SCREEN.z, r: 0.5 }, { x: SCREEN.w / 2 + 0.3, z: SCREEN.z, r: 0.5 });
@@ -61,9 +62,9 @@ function build(V) {
   /* 옆 장식: 야자·등불 기둥·파라솔 */
   function palm(x, z, ry) {
     const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry; scene.add(g);
-    for (let k = 0; k < 5; k++) { const s = cyl(g, 0.2, 0.24, 0.7, 7, k % 2 ? '#b88a5c' : '#a77b55', k * 0.12, 0.35 + k * 0.66, 0); s.rotation.z = -0.12; }
+    for (let k = 0; k < 5; k++) { const s = cyl(g, 0.2, 0.24, 0.7, 7, k % 2 ? C('palm-trunk') : C('thea-19'), k * 0.12, 0.35 + k * 0.66, 0); s.rotation.z = -0.12; }
     for (let k = 0; k < 6; k++) {
-      const leaf = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.06, 2.0), mat('#6cc58a', { flatShading: true }));
+      const leaf = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.06, 2.0), mat(C('palm-leaf'), { flatShading: true }));
       leaf.geometry.translate(0, 0, 1.0); leaf.position.set(0.6, 3.5, 0); leaf.rotation.set(0.45, k / 6 * Math.PI * 2, 0); leaf.castShadow = true;
       g.add(leaf);
     }
@@ -72,8 +73,8 @@ function build(V) {
   palm(-6.4, -5.5, 0.3); palm(6.6, -4.2, 2); palm(-7.2, 3.5, 1);
   const lamps = [];
   [[-5.2, -1.2], [5.2, -1.2], [-5.2, 3.2], [5.2, 3.2]].forEach(([x, z]) => {
-    cyl(scene, 0.07, 0.09, 2.2, 8, '#5f6b85', x, 1.1, z);
-    const l = sphere(scene, 0.26, '#fff4c8', x, 2.35, z, { emissive: '#ffe08a', emissiveIntensity: 0.8 }); l.castShadow = false;
+    cyl(scene, 0.07, 0.09, 2.2, 8, C('lamp-post'), x, 1.1, z);
+    const l = sphere(scene, 0.26, C('lamp-bulb'), x, 2.35, z, { emissive: C('thea-02'), emissiveIntensity: 0.8 }); l.castShadow = false;
     lamps.push(l); colliders.push({ x, z, r: 0.25 });
   });
 
@@ -88,7 +89,7 @@ function build(V) {
     cushions.push(cu);
     if (who === 'ME') {
       myCushion = cu;
-      const glow = new THREE.Mesh(new THREE.RingGeometry(0.7, 0.86, 30), new THREE.MeshBasicMaterial({ color: '#ffef8a', transparent: true, opacity: 0.8 }));
+      const glow = new THREE.Mesh(new THREE.RingGeometry(0.7, 0.86, 30), new THREE.MeshBasicMaterial({ color: C('thea-24'), transparent: true, opacity: 0.8 }));
       glow.rotation.x = -Math.PI / 2; glow.position.set(x, 0.14, z); scene.add(glow);
       cu.userData.glow = glow;
     } else if (who) {
@@ -142,54 +143,54 @@ function build(V) {
     g.rotate(Math.sin(t * 1.2) * 0.05);
     const tailA = wag > 0 ? Math.sin(t * 16) * 0.6 : Math.sin(t * 2) * 0.12;
     g.save(); g.translate(-58, 14); g.rotate(tailA);              // 꼬리 (반응이 쌓이면 흔들흔들)
-    g.fillStyle = '#e3e9f2'; g.beginPath(); g.moveTo(0, 0); g.lineTo(-30, -16); g.lineTo(-26, 18); g.closePath(); g.fill();
+    g.fillStyle = C('thea-25'); g.beginPath(); g.moveTo(0, 0); g.lineTo(-30, -16); g.lineTo(-26, 18); g.closePath(); g.fill();
     g.restore();
-    g.fillStyle = '#f7f9fc'; g.beginPath(); g.ellipse(0, 10, 62, 34, 0, 0, Math.PI * 2); g.fill();
+    g.fillStyle = C('thea-26'); g.beginPath(); g.ellipse(0, 10, 62, 34, 0, 0, Math.PI * 2); g.fill();
     g.beginPath(); g.arc(46, -10, 30, 0, Math.PI * 2); g.fill();
-    g.fillStyle = '#1f2533';
+    g.fillStyle = C('thea-27');
     g.beginPath(); g.arc(40, -14, 4.5, 0, 7); g.arc(58, -14, 4.5, 0, 7); g.fill();
-    g.fillStyle = '#fff'; g.beginPath(); g.arc(41.5, -15.5, 1.5, 0, 7); g.arc(59.5, -15.5, 1.5, 0, 7); g.fill();
-    g.fillStyle = 'rgba(255,160,180,.6)'; g.beginPath(); g.arc(34, -4, 5, 0, 7); g.arc(66, -4, 5, 0, 7); g.fill();
-    g.fillStyle = '#1f2533'; g.beginPath(); g.arc(50, -6, 2.6, 0, 7); g.fill();
-    g.fillStyle = '#dfe6ef'; g.beginPath(); g.ellipse(18, 34, 16, 7, 0.4, 0, 7); g.fill();
-    if (crown) { g.fillStyle = '#ffd34d'; g.beginPath(); g.moveTo(32, -36); g.lineTo(36, -52); g.lineTo(44, -42); g.lineTo(50, -56); g.lineTo(56, -42); g.lineTo(64, -52); g.lineTo(66, -36); g.closePath(); g.fill(); }
+    g.fillStyle = C('thea-28'); g.beginPath(); g.arc(41.5, -15.5, 1.5, 0, 7); g.arc(59.5, -15.5, 1.5, 0, 7); g.fill();
+    g.fillStyle = C('thea-29'); g.beginPath(); g.arc(34, -4, 5, 0, 7); g.arc(66, -4, 5, 0, 7); g.fill();
+    g.fillStyle = C('thea-27'); g.beginPath(); g.arc(50, -6, 2.6, 0, 7); g.fill();
+    g.fillStyle = C('thea-30'); g.beginPath(); g.ellipse(18, 34, 16, 7, 0.4, 0, 7); g.fill();
+    if (crown) { g.fillStyle = C('thea-31'); g.beginPath(); g.moveTo(32, -36); g.lineTo(36, -52); g.lineTo(44, -42); g.lineTo(50, -56); g.lineTo(56, -42); g.lineTo(64, -52); g.lineTo(66, -36); g.closePath(); g.fill(); }
     g.restore();
   }
   function drawScreen(t, dt) {
     const g = scr.g, W = 512, H = 288;
     if (hall === 0) {
-      const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#5cc8ea'); gr.addColorStop(1, '#1e6fa8');
+      const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, C('thea-32')); gr.addColorStop(1, C('thea-33'));
       g.fillStyle = gr; g.fillRect(0, 0, W, H);
-      g.fillStyle = 'rgba(255,255,255,.08)';                      // 빛줄기
+      g.fillStyle = C('thea-34');                      // 빛줄기
       for (let i = 0; i < 4; i++) { const x = 80 + i * 120 + Math.sin(t * 0.5 + i) * 20; g.beginPath(); g.moveTo(x, 0); g.lineTo(x + 40, 0); g.lineTo(x - 30, H); g.lineTo(x - 80, H); g.fill(); }
       fish.forEach(f => {                                           // 물고기 떼 (왼→오)
         f.x += f.v * dt; if (f.x > W + 40) f.x = -40;
         const y = f.y + Math.sin(t * 2 + f.x * 0.03) * 6;
-        g.fillStyle = '#ffd36e'; g.beginPath(); g.ellipse(f.x, y, 11 * f.s, 6 * f.s, 0, 0, 7); g.fill();
+        g.fillStyle = C('thea-35'); g.beginPath(); g.ellipse(f.x, y, 11 * f.s, 6 * f.s, 0, 0, 7); g.fill();
         g.beginPath(); g.moveTo(f.x - 9 * f.s, y); g.lineTo(f.x - 18 * f.s, y - 6 * f.s); g.lineTo(f.x - 18 * f.s, y + 6 * f.s); g.fill();
       });
-      g.fillStyle = 'rgba(255,255,255,.5)';
+      g.fillStyle = C('thea-36');
       for (let i = 0; i < 8; i++) { const by = (H - ((t * 30 + i * 47) % H)); g.beginPath(); g.arc(60 + i * 55, by, 3 + i % 3, 0, 7); g.fill(); }
       drawSeal(g, 250 + Math.sin(t * 0.6) * 60, 160 + Math.sin(t * 1.4) * 14, 1.25, t);
     } else if (hall === 1) {
-      const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#ffd6e8'); gr.addColorStop(1, '#fff2b8');
+      const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, C('thea-37')); gr.addColorStop(1, C('thea-38'));
       g.fillStyle = gr; g.fillRect(0, 0, W, H);
       for (let i = 0; i < 3; i++) {                                 // 털실 공 통통
         const x = 90 + i * 160, y = 230 - Math.abs(Math.sin(t * 2.4 + i)) * 90;
-        g.fillStyle = ['#ff8f7d', '#7ccfc5', '#c8a8ff'][i]; g.beginPath(); g.arc(x, y, 20, 0, 7); g.fill();
-        g.strokeStyle = 'rgba(255,255,255,.7)'; g.lineWidth = 2; g.beginPath(); g.arc(x, y, 13, 0.5, 2.6); g.stroke();
+        g.fillStyle = [C('thea-39'), C('thea-40'), C('thea-41')][i]; g.beginPath(); g.arc(x, y, 20, 0, 7); g.fill();
+        g.strokeStyle = C('thea-42'); g.lineWidth = 2; g.beginPath(); g.arc(x, y, 13, 0.5, 2.6); g.stroke();
       }
       drawSeal(g, 256, 170 + Math.sin(t * 3) * 8, 1.15, t);
     } else {
-      g.fillStyle = '#2b2458'; g.fillRect(0, 0, W, H);
-      stars.forEach(s => { g.fillStyle = 'rgba(255,240,180,' + (0.4 + 0.6 * Math.abs(Math.sin(t * 1.5 + s.p))) + ')'; g.fillRect(s.x, s.y, 2.5, 2.5); });
-      const gr = g.createRadialGradient(256, 170, 10, 256, 170, 160); gr.addColorStop(0, 'rgba(255,230,150,.55)'); gr.addColorStop(1, 'rgba(255,230,150,0)');
+      g.fillStyle = C('thea-43'); g.fillRect(0, 0, W, H);
+      stars.forEach(s => { g.fillStyle = CA('thea-star', 0.4 + 0.6 * Math.abs(Math.sin(t * 1.5 + s.p))); g.fillRect(s.x, s.y, 2.5, 2.5); });
+      const gr = g.createRadialGradient(256, 170, 10, 256, 170, 160); gr.addColorStop(0, C('thea-44')); gr.addColorStop(1, C('thea-45'));
       g.fillStyle = gr; g.fillRect(0, 0, W, H);
       drawSeal(g, 256, 175 + Math.sin(t * 1.2) * 8, 1.2, t, true);
-      g.fillStyle = '#ffd34d'; g.font = '900 22px sans-serif'; g.textAlign = 'center'; g.fillText('PREMIERE', 256, 40);
+      g.fillStyle = C('thea-31'); g.font = '900 22px sans-serif'; g.textAlign = 'center'; g.fillText('PREMIERE', 256, 40);
     }
-    if (wag > 0) { g.fillStyle = '#fff'; g.font = '900 30px sans-serif'; g.textAlign = 'center'; g.fillText('💙', 256 + Math.sin(t * 5) * 90, 60 + Math.cos(t * 4) * 10); }
-    if (flash > 0) { g.fillStyle = 'rgba(255,255,255,' + flash + ')'; g.fillRect(0, 0, W, H); flash = Math.max(0, flash - dt * 2.5); }
+    if (wag > 0) { g.fillStyle = C('thea-28'); g.font = '900 30px sans-serif'; g.textAlign = 'center'; g.fillText('💙', 256 + Math.sin(t * 5) * 90, 60 + Math.cos(t * 4) * 10); }
+    if (flash > 0) { g.fillStyle = CA('thea-flash', flash); g.fillRect(0, 0, W, H); flash = Math.max(0, flash - dt * 2.5); }
     scr.tex.needsUpdate = true;
   }
 

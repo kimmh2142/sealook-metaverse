@@ -8,6 +8,7 @@ import * as THREE from '../../lib/three/three.module.min.js';
 import { setLook, fadeTo, sparkle, face, snap } from './village3d.js';
 import { setPose } from './characters.js';
 import { div } from './kit3d.js';
+import { C } from './palette3d.js';
 
 /* ---- 시간 설정 (ms) ---- */
 export const DEMO_REC = {      // #demo-record3d 약 10초
@@ -28,11 +29,11 @@ export const DEMO_SHARE = {    // #demo-share3d 약 12초
 };
 const REC_SEC = DEMO_REC.rec / 1000;
 
-const SEAL = (extra, mouth) => '<svg viewBox="0 0 120 90" width="100%" height="100%"><ellipse cx="58" cy="60" rx="44" ry="24" fill="#fbfcfe" stroke="#c9d3e0" stroke-width="3"/><circle cx="84" cy="40" r="25" fill="#fbfcfe" stroke="#c9d3e0" stroke-width="3"/><ellipse cx="30" cy="78" rx="14" ry="6" fill="#e6ecf4" transform="rotate(-20 30 78)"/><circle cx="76" cy="37" r="3.6" fill="#1f2533"/><circle cx="93" cy="37" r="3.6" fill="#1f2533"/><ellipse cx="85" cy="46" rx="4" ry="3" fill="#5b6472"/>' + (mouth || '<path d="M80 51 q5 4 10 0" stroke="#5b6472" stroke-width="2" fill="none"/>') + '<circle cx="70" cy="47" r="4" fill="#ffc2cf" opacity=".8"/><circle cx="99" cy="47" r="4" fill="#ffc2cf" opacity=".8"/>' + (extra || '') + '</svg>';
+const SEAL = (extra, mouth) => '<svg viewBox="0 0 120 90" width="100%" height="100%"><ellipse cx="58" cy="60" rx="44" ry="24" fill="' + C('rec-svg-01') + '" stroke="' + C('rec-svg-02') + '" stroke-width="3"/><circle cx="84" cy="40" r="25" fill="' + C('rec-svg-01') + '" stroke="' + C('rec-svg-02') + '" stroke-width="3"/><ellipse cx="30" cy="78" rx="14" ry="6" fill="' + C('rec-svg-03') + '" transform="rotate(-20 30 78)"/><circle cx="76" cy="37" r="3.6" fill="' + C('rec-svg-04') + '"/><circle cx="93" cy="37" r="3.6" fill="' + C('rec-svg-04') + '"/><ellipse cx="85" cy="46" rx="4" ry="3" fill="' + C('rec-svg-05') + '"/>' + (mouth || '<path d="M80 51 q5 4 10 0" stroke="' + C('rec-svg-05') + '" stroke-width="2" fill="none"/>') + '<circle cx="70" cy="47" r="4" fill="' + C('rec-svg-06') + '" opacity=".8"/><circle cx="99" cy="47" r="4" fill="' + C('rec-svg-06') + '" opacity=".8"/>' + (extra || '') + '</svg>';
 export const STICKERS = [
-  { id: 'seal1', label: '씰룩', html: () => SEAL('<text x="10" y="22" font-size="17" font-weight="900" fill="#2fb5ad">hi!</text>'), w: 84 },
-  { id: 'seal2', label: '씰룩 하트', html: () => SEAL('<path d="M22 14 c-6-8-18-2-12 8 l12 12 12-12 c6-10-6-16-12-8z" fill="#ff7f9c"/>'), w: 84 },
-  { id: 'seal3', label: '씰룩 낮잠', html: () => SEAL('<text x="8" y="26" font-size="16" font-weight="900" fill="#8aa0c8">Zz</text>', '<path d="M80 50 h10" stroke="#5b6472" stroke-width="2"/>'), w: 84 },
+  { id: 'seal1', label: '씰룩', html: () => SEAL('<text x="10" y="22" font-size="17" font-weight="900" fill="' + C('rec-svg-07') + '">hi!</text>'), w: 84 },
+  { id: 'seal2', label: '씰룩 하트', html: () => SEAL('<path d="M22 14 c-6-8-18-2-12 8 l12 12 12-12 c6-10-6-16-12-8z" fill="' + C('rec-svg-08') + '"/>'), w: 84 },
+  { id: 'seal3', label: '씰룩 낮잠', html: () => SEAL('<text x="8" y="26" font-size="16" font-weight="900" fill="' + C('rec-svg-09') + '">Zz</text>', '<path d="M80 50 h10" stroke="' + C('rec-svg-05') + '" stroke-width="2"/>'), w: 84 },
   { id: 'tag', label: '태그', html: tag => '<span class="v3h-chip tag">' + (tag || '#0317') + ' 보리</span>', w: 0 },
   { id: 'hash', label: '해시태그', html: () => '<span class="v3h-chip hash">#sealookforcats</span>', w: 0 },
   { id: 'loc', label: '위치', html: () => '<span class="v3h-chip loc">📍 씰룩 마을</span>', w: 0 }
