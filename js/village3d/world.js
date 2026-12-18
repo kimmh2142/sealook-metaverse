@@ -1,12 +1,33 @@
 /* 3D 씰룩 마을 — 섬·바다·하늘·나무 (기본 도형 저폴리) */
 import * as THREE from '../../lib/three/three.module.min.js';
 import { mat } from './characters.js';
-import { C } from './palette3d.js';
+import { C, CA } from './palette3d.js';
 
 export const ISLAND_R = 22;        // 잔디 반지름
 export const WALK_R = 25.5;        // 걸을 수 있는 최대 반지름(모래 끝)
 export const colliders = [];       // { x, z, r } — 캐릭터가 통과하지 못하는 원
-const ISLAND = { zones: null };    // 잔디 텍스처 위 계절 구역 그리기 (디자인 통일 3-4)
+/* 계절 구역 (디자인 통일 3-4): 일러스트처럼 마을 왼쪽(x<0)은 눈, 오른쪽(x>0)은 벚꽃·단풍 */
+const ISLAND = {
+  zones(g, S, at) {
+    for (let i = 0; i < 140; i++) {                    // 왼쪽 눈밭: 바깥쪽일수록 많이
+      const a = Math.PI * (0.55 + rand(i + 40) * 0.9), r = 7.5 + rand(i + 80) * 15;
+      const x = Math.sin(a) * r, z = Math.cos(a) * r;
+      if (x > -4) continue;
+      const [px, py] = at(x, z), rr = 20 + rand(i + 120) * 55 * (r / 22);
+      const gr = g.createRadialGradient(px, py, 0, px, py, rr);
+      gr.addColorStop(0, CA('ill-snow', 0.9)); gr.addColorStop(0.6, CA('ill-snow', 0.55)); gr.addColorStop(1, CA('ill-snow', 0));
+      g.fillStyle = gr; g.fillRect(px - rr, py - rr, rr * 2, rr * 2);
+    }
+    for (let i = 0; i < 90; i++) {                     // 오른쪽: 떨어진 꽃잎·낙엽
+      const a = Math.PI * (-0.45 + rand(i + 300) * 0.9), r = 8 + rand(i + 340) * 13;
+      const x = Math.sin(a) * r, z = Math.cos(a) * r;
+      if (x < 4) continue;
+      const [px, py] = at(x, z);
+      g.fillStyle = CA(z < 0 ? 'ill-autumn-gold' : 'ill-cherry', 0.55);
+      g.beginPath(); g.ellipse(px, py, 4 + rand(i) * 4, 2.5 + rand(i + 1) * 2, rand(i + 2) * 3, 0, Math.PI * 2); g.fill();
+    }
+  }
+};
 
 export function groundY(x, z) {
   const r = Math.hypot(x, z);
@@ -186,7 +207,16 @@ function tree(parent, x, z, s, i) {
   g.position.set(x, 0, z); g.scale.setScalar(s);
   add(g, new THREE.CylinderGeometry(0.22, 0.3, 1.4, 8), mat(C('trunk')), 0, 0.7, 0);
   const greens = [C('leaf-1'), C('leaf-2'), C('leaf-3')];
-  if (i % 2) {
+  if (x < -3) {                                         // 왼쪽 눈 구역: 눈 쌓인 침엽수
+    add(g, new THREE.ConeGeometry(1.45, 2.1, 7), mat(C('ill-pine'), { flatShading: true }), 0, 2.2, 0);
+    add(g, new THREE.ConeGeometry(1.5, 0.5, 7), mat(C('ill-snow'), { flatShading: true }), 0, 1.45, 0).castShadow = false;
+    add(g, new THREE.ConeGeometry(1.08, 1.7, 7), mat(C('ill-pine'), { flatShading: true }), 0, 3.25, 0);
+    add(g, new THREE.ConeGeometry(0.62, 0.8, 7), mat(C('ill-snow'), { flatShading: true }), 0, 3.85, 0).castShadow = false;
+  } else if (x > 3) {                                   // 오른쪽: 벚꽃(앞쪽 z>0) · 단풍(뒤쪽)
+    const cols = z > 0 ? [C('ill-cherry'), C('ill-cherry-deep')] : [C('ill-autumn'), C('ill-autumn-red'), C('ill-autumn-gold')];
+    add(g, new THREE.IcosahedronGeometry(1.3, 1), mat(cols[i % cols.length], { flatShading: true }), 0, 2.2, 0);
+    add(g, new THREE.IcosahedronGeometry(0.9, 1), mat(cols[(i + 1) % cols.length], { flatShading: true }), 0.5, 3.0, 0.2);
+  } else if (i % 2) {
     add(g, new THREE.IcosahedronGeometry(1.3, 1), mat(greens[i % 3], { flatShading: true }), 0, 2.2, 0);
     add(g, new THREE.IcosahedronGeometry(0.9, 1), mat(greens[(i + 1) % 3], { flatShading: true }), 0.5, 3.0, 0.2);
   } else {
