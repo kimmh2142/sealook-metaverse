@@ -7,6 +7,13 @@ import { buildIsland, groundY, colliders, skyTexture, WALK_R } from './world.js'
 import { makeCat, animateCat, applyLook, setPose } from './characters.js';
 
 const route = () => location.hash.replace('#', '');
+/* 디자인 통일 2: 준호 앱(SEALOOK ON)에서 들어왔을 때 (?from=on)
+   - 마을 장면의 뒤로가기가 "← 앱으로" 가 되고, 2D 앱의 상태 표시줄(9:41)을 숨김
+   - 준호 앱 안의 iframe 이면: 나갈 때 부모에게 알림 → 부모가 반대 전환 (같은 주소)
+   - 따로 열린 주소면: 이쪽에서도 들어올 때·나갈 때 동그란 전환을 하고 링크로 이동 (다른 주소) */
+export const FROM_APP = new URLSearchParams(location.search).get('from') === 'on';
+const IN_FRAME = window.parent !== window;
+const APP_URL = 'https://kimmh2142.github.io/-AX-_to_-/';      // 준호 앱 미리보기 주소 (내 Fork, feature/village-entry)
 const SCENES = {};
 export function registerScene(def) { SCENES[def.id] = def; }
 
@@ -51,12 +58,27 @@ function buildDom() {
     '<div class="v3d-fade"></div>';
   phone.appendChild(el);
   el.querySelector('.v3d-back').addEventListener('click', () => {
+    if (FROM_APP && !(V.S && V.S.def.back)) { leaveToApp(); return; }
     if (V.demoOn) return;
     const b = V.S && V.S.def.back;
     if (!b) { location.hash = 'map'; return; }
     goVillage(b.place);
   });
   return el;
+}
+/* 동그랗게 열리고 닫히는 전환 (따로 열린 주소일 때만, iframe 이면 부모가 함) */
+function irisCap(text) {
+  const c = document.createElement('div');
+  c.className = 'sl-iris-cap'; c.textContent = text;
+  document.getElementById('phone').appendChild(c);
+  setTimeout(() => c.remove(), 1500);
+}
+export function leaveToApp() {
+  V.demoRun++; V.demoOn = false; V.input = false; caption('');
+  if (IN_FRAME) { try { window.parent.postMessage({ sealook: 'leave-village' }, location.origin); } catch (e) {} return; }
+  V.el.classList.remove('sl-iris-in'); V.el.classList.add('sl-iris-out');
+  irisCap('SEALOOK ON으로 돌아가는 중…');
+  setTimeout(() => { location.href = APP_URL + '#from-village'; }, 1400);
 }
 /* 실내 → 마을의 그 장소 앞으로 */
 export function goVillage(placeId) {
@@ -110,6 +132,10 @@ function init() {
     say, caption, sparkle, tapFx, tapEl
   };
   window.__v3d = V;                        // 점검·녹화 확인용 (콘솔에서 상태 보기)
+  if (FROM_APP) {
+    document.body.classList.add('sl-app');
+    if (!IN_FRAME) { el.classList.add('sl-iris-in'); irisCap('씰룩 마을로 들어가는 중…'); setTimeout(() => el.classList.remove('sl-iris-in'), 1600); }
+  }
   applyLook(bori, V.look);
   buildBoriTag();
   /* "처음부터"(기존 앱 버튼)를 누르면 보리 외형도 처음으로 */
@@ -152,8 +178,9 @@ function buildVillage() {
   return ctx;
 }
 registerScene({
-  id: 'village', routes: ['village3d', 'demo-village3d'], title: '3D 씰룩 마을', tip: '탭한 곳으로 걸어가요', back: null,
-  build: buildVillage, demo: T => (V.villageDemo ? V.villageDemo(T) : Promise.resolve())
+  id: 'village', routes: ['village3d', 'demo-village3d', 'demo-arrive3d'], title: '3D 씰룩 마을', tip: '탭한 곳으로 걸어가요', back: null,
+  build: buildVillage,
+  demo: T => (route() === 'demo-arrive3d' && V.arriveDemo ? V.arriveDemo(T) : V.villageDemo ? V.villageDemo(T) : Promise.resolve())   // demo-arrive3d: 준호 앱에서 들어와 광장 도착 (arrive3d.js)
 });
 
 function ensureCtx(id) {
@@ -191,7 +218,9 @@ export function switchTo(id, r) {
   const def = ctx.def;
   V.el.querySelector('.v3d-top b').textContent = def.title;
   V.el.querySelector('.v3d-tip').textContent = V.demoOn ? '자동 재생 중' : (def.tip || '');
-  V.el.querySelector('.v3d-back').textContent = def.back ? '← 마을' : '← 지도';
+  const back = V.el.querySelector('.v3d-back'), toApp = FROM_APP && !def.back;
+  back.textContent = def.back ? '← 마을' : toApp ? '← 앱으로' : '← 지도';
+  back.classList.toggle('app', toApp);
   V.camera.fov = ctx.cam.fov || 52; V.camera.updateProjectionMatrix();
   /* 공통 초기화 */
   V.target = null; V.path = []; V.keys = {}; V.onArrive = null; V.camOverride = null; V.camZoom = 1; V.camFocus = null; V.hideBoriTag = false; V.capBottom = 0; ctx.tip = null;

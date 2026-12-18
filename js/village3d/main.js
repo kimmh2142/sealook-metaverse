@@ -8,5 +8,6 @@ import './room3d.js';
 import './entrance3d.js';
 import './shop3d.js';
 import './demoall3d.js';
+import './arrive3d.js';
 
 start();

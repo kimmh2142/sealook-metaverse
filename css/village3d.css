@@ -427,3 +427,11 @@
 .v3h-apps button .ring{background:linear-gradient(135deg,var(--sl-highlight),var(--sl-accent) 55%,var(--sl-purple))}
 .v3h-apps button.on span{background:var(--sl-primary-soft)}
 .v3h-done p{color:var(--sl-line-2)}
+/* 준호 앱 안에서 열렸을 때 (?from=on): 2D 앱의 가짜 상태 표시줄(9:41) 숨김 — 준호 앱엔 없는 줄이라 */
+body.sl-app #phone > .status{display:none}
+/* ===== 디자인 통일 2: 준호 앱 ↔ 3D 마을 전환 (따로 열린 주소일 때 이쪽 절반) ===== */
+.v3d.sl-iris-in{animation:slIrisIn 1.5s cubic-bezier(.65,0,.35,1) both}
+.v3d.sl-iris-out{animation:slIrisOut 1.4s cubic-bezier(.65,0,.35,1) both;pointer-events:none}
+@keyframes slIrisIn{from{clip-path:circle(0% at 50% 50%);transform:scale(.82)}to{clip-path:circle(75% at 50% 50%);transform:scale(1)}}
+@keyframes slIrisOut{from{clip-path:circle(75% at 50% 50%);transform:scale(1)}to{clip-path:circle(0% at 50% 50%);transform:scale(.82)}}
+.sl-iris-cap{position:absolute;left:50%;bottom:64px;z-index:80;transform:translateX(-50%);white-space:nowrap;padding:10px 16px;border-radius:var(--sl-btn-radius);background:var(--sl-toast);color:var(--sl-white);font:var(--sl-fw-bold) var(--sl-fs-base)/1.3 var(--sl-font);letter-spacing:var(--sl-tracking);box-shadow:var(--sl-shadow-pill);pointer-events:none}
