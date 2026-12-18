@@ -200,7 +200,8 @@
 .v3s-card button.beat{animation:v3dBeat .45s ease}
 @keyframes v3dBeat{40%{transform:scale(1.15)}}
 /* 3차: 비교 장면 표시 */
-.v3g-mark{position:absolute;left:0;top:0;white-space:nowrap;font-size:11.5px;font-weight:900;color:#5a3c00;background:#ffd34d;padding:2px 8px;border-radius:8px;box-shadow:0 2px 6px rgba(0,0,0,.15);pointer-events:none;animation:v3dCard .5s ease}
+.v3g-mark{position:absolute;left:0;top:0;white-space:nowrap;font-size:11.5px;font-weight:900;color:#5a3c00;background:#ffd34d;padding:2px 8px;border-radius:8px;box-shadow:0 2px 6px rgba(0,0,0,.15);pointer-events:none;animation:v3dFadeIn .5s ease}
+@keyframes v3dFadeIn{from{opacity:0}}
 /* 3차: 상점 데려가기 · 내 방 새로 온 물건 */
 .v3s-card{cursor:pointer;border:2.5px solid transparent;position:relative}
 .v3s-card.sel{border-color:#2fb5ad;background:#f2fffd}
@@ -214,10 +215,14 @@
 .v3s-done li i{font-style:normal;font-size:18px}
 .v3s-done li small{font-size:11.5px;color:#8a7a68;font-weight:700}
 .v3s-dbtns{display:flex;gap:8px}.v3s-dbtns .v3d-btn{flex:1;position:static;transform:none;width:auto}
-.v3r-new{position:absolute;left:0;top:0;white-space:nowrap;font-size:12.5px;font-weight:900;color:#fff;background:linear-gradient(90deg,#ff9e6d,#ff7fa6);padding:4px 11px;border-radius:999px;box-shadow:0 3px 10px rgba(255,120,120,.4);pointer-events:none;animation:v3dBeat 1.4s ease infinite}
+.v3r-new{position:absolute;left:0;top:0;pointer-events:none;z-index:3}
+.v3r-new span{display:inline-block;white-space:nowrap;font-size:14px;font-weight:900;color:#fff;background:linear-gradient(90deg,#ff9e6d,#ff7fa6);padding:5px 12px;border-radius:999px;box-shadow:0 3px 10px rgba(255,120,120,.4);animation:v3dBeat 1.4s ease infinite}
 .v3r-spot{position:absolute;left:0;top:0;white-space:nowrap;font-size:11.5px;font-weight:900;color:#5a3c00;background:#ffd34d;padding:3px 9px;border-radius:999px;pointer-events:none}
 /* 4차: 자막 통일 (화면 아래 고정 · 큰 글씨 · 반투명) */
 .v3d-caption small{display:block;font-size:15px;font-weight:800;opacity:.9}
 /* 4차: 상점 고르는 카드 강조 */
 .v3s-card{transition:transform .35s cubic-bezier(.3,1.6,.5,1),box-shadow .35s}
 .v3s-card.pick{transform:scale(1.1) translateY(-6px);z-index:2;box-shadow:0 0 0 4px rgba(47,181,173,.35),0 10px 24px rgba(30,50,80,.25)}
+/* 4차: 내 방 놓기 구간엔 다른 패널 숨김 */
+.v3r.placing .v3r-tools,.v3r.placing .v3r-go,.v3r.placing .v3r-hint{opacity:0;pointer-events:none;transition:opacity .3s}
+.v3r.placing .v3r-hint.show{opacity:1}

@@ -11,7 +11,15 @@ import { box, cyl, sphere, canvasTex, div, mat, SAMPLES, sampleThumb } from './k
 
 /* ---- 자동 재생 시간 설정 (ms) ---- */
 const DEMO_GROW = { intro: 900, open: 420, pick: 400, upload: 520, analyze: 500, show: 1300, final: 3200 };   // 4번 × 약 3.4초 + 비교 ≈ 17.5초
-const DEMO_PLACE = { intro: 1100, open: 1000, pick: 700, use: 4200, outro: 1200 };                         // 데려온 물건 놓기·사용 약 8초
+/* 상점에서 이어지는 '놓기·사용' 구간 (15초 안쪽, 실제 약 11초) */
+const DEMO_PLACE = {
+  intro: 2600,   // 카메라가 새 물건으로 다가감 + 자막 (2초 이상)
+  open: 1000,    // 물건 탭 → 놓을 자리 3곳 표시
+  pick: 500,     // 자리 탭
+  use: 7000,     // 옮기기(MOVE_SEC) → 보리가 걸어가 사용 → "마음에 들어요!" (끝나면 바로 다음, 이 값은 안전 한도)
+  outro: 1200
+};
+const MOVE_SEC = 0.9;                                   // 물건이 들려서 새 자리로 가는 시간
 const DEMO_ROOM = { intro: 1300, climb: 4200, frame: 1700, mail: 2200, season: 1700, deco: 2400 };            // 약 14초
 
 const W = 8, D = 8.4, H = 4, BACK = -D / 2;
@@ -278,7 +286,7 @@ function build(V) {
   /* ---------------- 상점에서 데려온 물건 ---------------- */
   let item = null, itemId = null, placing = false, using = null;
   const itemCol = { x: ARRIVE.x, z: ARRIVE.z, r: 0 }; colliders.push(itemCol);
-  const newTag = div('v3r-new', '✨ 새로 온 물건', layer); newTag.hidden = true;
+  const newTag = div('v3r-new', '<span>새로 온 물건 ✨</span>', layer);   // 깜빡임은 안쪽 span 에 (바깥 transform 은 위치용) newTag.hidden = true;
   const itemTag = div('v3s-tag on v3r-itag', '', layer); itemTag.hidden = true;
   const spotMarks = SPOTS.map(([x, z], i) => {
     const g = new THREE.Group(); g.position.set(x, 0.03, z); g.visible = false; scene.add(g);
@@ -311,22 +319,38 @@ function build(V) {
     spotMarks.forEach(m => { m.g.visible = on; m.tag.hidden = !on; });
     $('.v3r-hint').textContent = on ? '놓을 자리를 골라 주세요 ✨' : '캣타워·창가·액자·우편함을 탭해 보세요';
     if (on) $('.v3r-hint').classList.remove('gone');
+    $('.v3r-hint').classList.toggle('show', on);
   }
-  function startPlace() { if (!item || mode !== 'room') return; showSpots(true); item.userData.pop = 1; }
+  function startPlace() { if (!item || mode !== 'room') return; showSpots(true); item.userData.pop = 1; ui.classList.add('placing'); V.camFocus = null; V.camZoom = 1; }
+  /* 고른 자리로: 물건이 들려서 천천히 이동 → 놓이는 순간 반짝 + 통 튐 → 보리가 걸어가 사용 (카메라가 따라감) */
   function placeAt(i) {
     showSpots(false);
+    newTag.hidden = true;
+    ui.classList.add('placing');
+    const fx = item.position.x, fz = item.position.z;
     setLook({ boughtSpot: i });
-    syncItem();
-    item.userData.pop = 1; sparkle(item, 0.6, 12);
-    return useItem();
+    syncItem();                                                // 저장된 자리로 바로 옮겨지므로 출발 자리로 되돌려 놓고 날려 보냄
+    const tx = item.position.x, tz = item.position.z;
+    item.position.set(fx, 0, fz);
+    const follow = new THREE.Vector3(fx, 0.3, fz + 0.8); follow.free = true;
+    V.camFocus = follow; V.camZoom = 0.78;
+    return new Promise(res => {
+      moving = { fx, fz, tx, tz, k: 0, follow, then: () => {
+        item.userData.pop = 1; sparkle(item, 0.7, 18);
+        setTimeout(() => { V.camFocus = null; V.camZoom = 0.72; }, 650);   // 놓이는 순간을 보여 준 뒤 보리를 따라감
+        setTimeout(() => useItem().then(() => { setTimeout(() => { V.camZoom = 1; ui.classList.remove('placing'); }, 900); res(); }), 350);
+      } };
+    });
   }
+  let moving = null;
   /* 보리가 걸어가서 사용: 스크래처는 박박 긁기, 쿠션·방석류는 위에 올라가 앉기, 장난감은 옆에서 톡톡 */
   function useItem() {
     if (!item) return Promise.resolve();
     const x = item.position.x, z = item.position.z, kind = ITEMS[itemId].use;
     const side = x > 0 ? -1 : 1;
     return new Promise(res => {
-      const go = kind === 'sit' ? [x + side * 0.9, z + 0.1] : [x + side * 0.85, z - 0.45];   // 물건 뒤쪽 옆에서 (카메라에서 물건이 가려지지 않게)
+      const r = 0.5 + 0.55 + 0.2;                               // 물건 충돌 범위 바로 밖 (닿을 수 있는 자리)
+      const go = kind === 'sit' ? [x + side * r, z + 0.1] : [x + side * r * 0.88, z - r * 0.47];   // 물건 뒤쪽 옆에서 (카메라에서 물건이 가려지지 않게)
       walkTo(go[0], go[1], () => {
         faceTo(x, z);
         if (kind === 'sit') {
@@ -518,8 +542,15 @@ function build(V) {
       albumGlow.material.opacity = 0.35 + 0.35 * Math.sin(t * 4);
       flag.rotation.z = 0.3 + (mailFlag ? -1.2 : Math.sin(t * 3) * 0.15);
       if (cushion.userData.pop > 0) { cushion.userData.pop = Math.max(0, cushion.userData.pop - dt * 2.2); cushion.scale.setScalar(1 + Math.sin(cushion.userData.pop * Math.PI) * 0.35); }
+      if (moving) {                                              // 들려서 이동 (포물선)
+        const m = moving; m.k = Math.min(1, m.k + dt / MOVE_SEC);
+        const e = m.k * m.k * (3 - 2 * m.k);
+        item.position.set(m.fx + (m.tx - m.fx) * e, Math.sin(m.k * Math.PI) * 0.9, m.fz + (m.tz - m.fz) * e);
+        m.follow.set(item.position.x, 0.3, item.position.z + 0.8);
+        if (m.k >= 1) { item.position.y = 0; moving = null; V.shadowFrames = 3; m.then(); }
+      }
       if (item) {
-        if (item.userData.pop > 0) { item.userData.pop = Math.max(0, item.userData.pop - dt * 2.5); item.scale.setScalar(1.45 * (1 + Math.sin(item.userData.pop * Math.PI) * 0.3)); }
+        if (item.userData.pop > 0) { item.userData.pop = Math.max(0, item.userData.pop - dt * 2.5); item.scale.set(1.45 * (1 + Math.sin(item.userData.pop * Math.PI) * 0.22), 1.45 * (1 + Math.sin(item.userData.pop * Math.PI * 2) * 0.3), 1.45 * (1 + Math.sin(item.userData.pop * Math.PI) * 0.22)); item.position.y = moving ? item.position.y : Math.sin(item.userData.pop * Math.PI) * 0.25; }
         if (using && using.wobble) { item.rotation.z = Math.sin(t * 26) * 0.07; V.bori.userData.rig.position.y = Math.abs(Math.sin(t * 13)) * 0.06; }
         else if (item.rotation.z) { item.rotation.z = 0; V.bori.userData.rig.position.y = 0; }
         if (!newTag.hidden && Math.floor(t * 0.8) !== item.userData.sp) { item.userData.sp = Math.floor(t * 0.8); sparkle(item, 0.8, 5); }
@@ -543,7 +574,7 @@ function build(V) {
       if (focusT > 0) { focusT -= dt; if (focusT <= 0) { focusRing.hidden = true; focus = null; if (!first.visible && mode === 'grow') V.camZoom = 1; } }
     },
     afterRender() {
-      if (item && !newTag.hidden) placeTag(newTag, item, 0.95, 0);
+      if (item && !newTag.hidden) placeTag(newTag, item, 0.62, 0);
       spotMarks.forEach(m => { if (!m.tag.hidden) placeTag(m.tag, m.g, 0.35, 0); });
       if (focus) {
         focus.obj.getWorldPosition(wp); wp.y += focus.h;
@@ -581,7 +612,7 @@ function build(V) {
     }
   });
 
-  return {
+  const ctxSelf = {
     scene, ext, colliders, layer, ui,
     cam: { dist: 8.6, h: 7.8, ahead: 1.7, lookY: 0.9, fov: 55, yaw: Math.PI, follow: false, clampX: [-1.2, 1.2], clampZ: [-1.8, 1.3] },
     bound(x, z) { return [Math.max(-W / 2 + 0.6, Math.min(W / 2 - 0.6, x)), Math.max(BACK + 0.65, Math.min(D / 2 - 0.3, z))]; },
@@ -600,12 +631,14 @@ function build(V) {
       cushion.visible = !!V.look.cushion;
       tvOn = mode === 'room' || !!V.look.tilt;
       decoOn = false; $('.v3r-deco').classList.remove('on'); $('.v3r-deco').textContent = '🎨 꾸미기';
-      using = null; showSpots(false); syncItem();
+      using = null; moving = null; showSpots(false); syncItem(); ui.classList.remove('placing');
       $('.v3r-hint').classList.remove('gone');
       placeOnly = r === 'demo-all' && V.roomMode === 'place';
       if (mode === 'room' && item && V.look.boughtSpot < 0) {
         $('.v3r-hint').textContent = '새로 온 물건을 탭해서 자리를 골라요';
         V.bori.position.set(ARRIVE.x + 1.75, 0, ARRIVE.z + 0.35); V.heading = -Math.PI / 2 - 0.25;   // 물건 오른쪽에 서서 바라봄 (물건을 가리지 않게)
+        ui.classList.add('placing');                                  // 다른 패널 숨김 (물건·보리를 가리지 않게)
+        setTimeout(() => { if (item && V.look.boughtSpot < 0 && V.S && V.S.scene === scene) { const f = new THREE.Vector3(ARRIVE.x + 0.55, 0.2, ARRIVE.z + 1.0); f.free = true; V.camFocus = f; V.camZoom = 0.62; } }, 120);   // 들어오자마자 새 물건 쪽으로 다가감
       }
       if (mode === 'grow') {
         recs = doneCount();
@@ -619,6 +652,7 @@ function build(V) {
     openSheet, upload, showCompare, resetGrow, climbTower, openAlbum, openLetter, closePop, setSeason, moveDeco, decos, frames, mail, tower, album,
     get mode() { return mode; }
   };
+  return ctxSelf;
 }
 
 /* 닮아 가기 자동 재생: 기록 5개를 올리며 보리가 바뀌는 과정 → 처음 보리와 비교 (약 20초) */
@@ -643,15 +677,19 @@ async function growDemo(T, ctx) {
 /* 상점에서 이어짐: 데려온 물건 탭 → 자리 고르기 → 보리가 사용 (약 8초) */
 async function placeDemo(T, ctx) {
   const D = DEMO_PLACE;
-  T.caption('마을 속 우리 집에 놓였어요');
+  T.mark('방: 도착');
+  T.caption('마을 속 우리 집에 바로 놓여요<small>실물은 우리 집으로 배송 (일부 상품)</small>');
   if (!await T.wait(D.intro)) return;
-  T.caption('');
+  T.mark('방: 새 물건 보기');
   if (!ctx.item) return;
   T.tapAt(ctx.item, 0.4); ctx.startPlace();
   if (!await T.wait(D.open)) return;
+  T.caption('');
   T.tapAt(ctx.spotMarks[0].g, 0);
   if (!await T.wait(D.pick)) return;
+  T.mark('방: 자리 고르기');
   await Promise.race([ctx.placeAt(0), T.wait(D.use)]);
+  T.mark('방: 옮기기·사용');
   if (!await T.wait(D.outro)) return;
 }
 /* 내 방 자동 재생: 캣타워 → 액자 앨범 → 씰룩 편지 → 겨울 → 꾸미기 (약 14초) */

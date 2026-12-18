@@ -369,7 +369,7 @@ export function faceTo(x, z) { V.heading = Math.atan2(x - V.bori.position.x, z -
 function camGoal(out, look) {
   const c = V.S.cam, z = V.camZoom || 1;
   const f = V.camFocus || V.bori.position;
-  const free = z < 0.95 && !V.camFocus;              // 가까이 보기(특징 강조) 중엔 보리를 화면 가운데로
+  const free = (z < 0.95 && !V.camFocus) || (V.camFocus && V.camFocus.free);   // 가까이 보기 중엔 카메라 범위 제한 없이 (camFocus.free: 그 물체를 가운데로)
   const ax = c.clampX && !free ? Math.max(c.clampX[0], Math.min(c.clampX[1], f.x)) : f.x;
   const az = c.clampZ && !free ? Math.max(c.clampZ[0], Math.min(c.clampZ[1], f.z)) : f.z;
   const ahead = c.ahead * z, fy = V.camFocus ? f.y : 0;
@@ -437,7 +437,7 @@ function say(text, ms) {
 function caption(text) {
   const c = V.el.querySelector('.v3d-caption');
   if (!text) { c.classList.add('gone'); return; }
-  c.textContent = text; c.classList.remove('gone');
+  c.innerHTML = text; c.classList.remove('gone');            // 내부 문구만 씀 (<small> 로 둘째 줄)
 }
 /* 누르는 곳 표시 (녹화용: 마우스 커서 없이도 누른 것처럼) */
 function tapFx(x, y) {
