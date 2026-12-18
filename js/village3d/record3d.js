@@ -143,7 +143,9 @@ export function buildRecord(V, R) {
       const ab = albumBtn.getBoundingClientRect();
       const tx = (ab.left + ab.width / 2 - box.left) / s, ty = (ab.top + ab.height / 2 - box.top) / s;
       const W = V.el.clientWidth, H = V.el.clientHeight, sx = W / 2, sy = H * 0.42;
-      fly.src = thumb; fly.hidden = false;
+      fly.src = thumb;
+      fly.style.transform = 'translate(' + sx + 'px,' + sy + 'px) translate(-50%,-50%)';   // 처음 한 프레임이 왼쪽 위에 보이지 않게
+      fly.hidden = false;
       tween(DEMO_REC.fly * 0.7, k => {
         const e = ease(k);
         const x = sx + (tx - sx) * e, y = sy + (ty - sy) * e - Math.sin(k * Math.PI) * 60, sc = 1 - 0.86 * e;
