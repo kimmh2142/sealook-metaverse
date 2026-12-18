@@ -2,7 +2,7 @@
    장소 id 는 기존 화면 해시와 같음 → 들어가기 = location.hash 변경. */
 import * as THREE from '../../lib/three/three.module.min.js';
 import { mat } from './characters.js';
-import { colliders } from './world.js';
+import { colliders, stoneTexture } from './world.js';
 import { onInit, onOpen, walkTo, toScreen, fadeTo, snap, api } from './village3d.js';
 import { C } from './palette3d.js';
 /* 3D 실내가 있는 장소는 그쪽으로, 나머지(쉼터·별빛 언덕)는 기존 2D 화면으로 */
@@ -144,6 +144,7 @@ const BUILD = {
 function buildPlaza(scene) {
   const g = new THREE.Group(); scene.add(g);
   const floor = cyl(g, 6.6, 6.6, 0.12, 40, C('place-39'), 0, 0.06, 0); floor.castShadow = false;
+  floor.material = [floor.material, new THREE.MeshStandardMaterial({ map: stoneTexture(), roughness: 0.9 }), floor.material];   // 윗면 = 돌길 무늬 (디자인 통일 3)
   const ring = new THREE.Mesh(new THREE.RingGeometry(6.0, 6.6, 40), mat(C('place-40')));
   ring.rotation.x = -Math.PI / 2; ring.position.y = 0.125; ring.receiveShadow = true; g.add(ring);
   cyl(g, 2.5, 2.7, 0.6, 24, C('place-41'), 0, 0.36, 0);

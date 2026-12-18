@@ -49,6 +49,7 @@ function buildDom() {
   el.className = 'v3d'; el.id = 'v3d'; el.hidden = true;
   el.innerHTML =
     '<canvas tabindex="0" aria-label="3D 씰룩 마을"></canvas>' +
+    '<div class="v3d-sky" aria-hidden="true"></div>' +                // 디자인 통일 3: 화면 위 하늘·오로라 (카메라가 내려다봐서 3D 하늘이 안 보이는 자리)
     '<div class="v3d-labels" data-for="village"></div>' +
     '<div class="v3d-me"></div>' +
     '<div class="v3d-top"><button class="v3d-back" type="button">← 지도</button><b>3D 씰룩 마을</b><span class="v3d-tip">탭한 곳으로 걸어가요</span></div>' +
