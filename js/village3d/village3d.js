@@ -15,7 +15,7 @@ let running = false;
 
 /* ---------------- 보리 외형 상태 (모든 장면 공유, 새로고침해도 유지) ---------------- */
 const LOOK_KEY = 'sealook.v3d.look';
-function defaultLook() { return { stripes: false, cushion: false, belly: false, eyes: false, tilt: false, tag: null, tagLine: '', traits: [], bought: null, boughtSpot: -1 }; }   // bought: 상점에서 데려온 물건(내 방에 놓임)
+function defaultLook() { return { stripes: false, cushion: false, belly: false, eyes: false, tilt: false, tag: null, tagLine: '', traits: [], bought: null, boughtSpot: -1, album: [], stickers: [] }; }   // album: 영상으로 남긴 '보리의 하루', stickers: 공유 스티커   // bought: 상점에서 데려온 물건(내 방에 놓임)
 function loadLook() {
   try { return Object.assign(defaultLook(), JSON.parse(sessionStorage.getItem(LOOK_KEY)) || {}, { eyes: false }); } catch (e) { return defaultLook(); }   // 눈 색 특징은 뺌(3차)
 }
@@ -27,7 +27,7 @@ export function setLook(patch) {
   lookListeners.forEach(fn => fn(V.look));
 }
 export function resetLook(keepTag) {
-  const keep = keepTag ? { tag: V.look.tag, tagLine: V.look.tagLine, traits: V.look.traits, bought: V.look.bought, boughtSpot: V.look.boughtSpot } : {};
+  const keep = keepTag ? { tag: V.look.tag, tagLine: V.look.tagLine, traits: V.look.traits, bought: V.look.bought, boughtSpot: V.look.boughtSpot, album: V.look.album, stickers: V.look.stickers } : {};
   V.look = Object.assign(defaultLook(), keep);
   setLook({});
 }
@@ -99,7 +99,7 @@ function init() {
   const bori = makeCat({ body: '#f4a450', belly: '#fff3e2', stripe: '#d9772f', scarf: '#2fb5ad', ownEyes: true });
 
   /* 탭한 곳 표시 */
-  const marker = new THREE.Mesh(new THREE.RingGeometry(0.35, 0.55, 28), new THREE.MeshBasicMaterial({ color: '#ff8f7d', transparent: true, opacity: 0 }));
+  const marker = new THREE.Mesh(new THREE.RingGeometry(0.35, 0.55, 28), new THREE.MeshBasicMaterial({ color: '#ff8f7d', transparent: true, opacity: 0.001 }));
   marker.rotation.x = -Math.PI / 2;
 
   V = {
@@ -197,7 +197,7 @@ export function switchTo(id, r) {
   V.target = null; V.path = []; V.keys = {}; V.onArrive = null; V.camOverride = null; V.camZoom = 1; V.camFocus = null; V.hideBoriTag = false; ctx.tip = null;
   V.lift = 0; V.liftCur = 0; V.speed = 4.2; V.arriveLoose = false;
   setPose(V.bori, null); V.bori.userData.tilt = 0;
-  V.marker.material.opacity = 0;
+  V.marker.material.opacity = 0.001;   // 0 이면 three 가 그리지 않아 첫 걷기 때 셰이더를 만드느라 2초 멈춤 → 아주 옅게 늘 그려 둠 (5차)
   if (V.boriBubble) { V.boriBubble.remove(); V.boriBubble = null; }
   caption('');
   const sp = ctx.spawn;
@@ -505,14 +505,16 @@ function frame(now) {
   if (!S) return;
   const moving = moveBori(dt);
   animateCat(V.bori, dt, moving, V.t);
-  if (V.marker.material.opacity > 0) {
-    V.marker.material.opacity = Math.max(0, V.marker.material.opacity - dt * (V.target ? 0.3 : 1.6));
+  if (V.marker.material.opacity > 0.001) {
+    V.marker.material.opacity = Math.max(0.001, V.marker.material.opacity - dt * (V.target ? 0.3 : 1.6));
     V.marker.scale.setScalar(1 + Math.sin(V.t * 6) * 0.08);
   }
   for (const ext of S.ext) ext.update && ext.update(dt, V.t, moving);
   updateCamera(dt, moving);
   if (V.shadowFrames > 0) { V.shadowFrames--; V.renderer.shadowMap.needsUpdate = true; }   // 열린 직후 몇 프레임만 그림자 계산
   V.renderer.render(S.scene, V.camera);
+  V.frameNo = (V.frameNo || 0) + 1;
+  if (V.captureNext) { const cb = V.captureNext; V.captureNext = null; cb(V.renderer.domElement); }   // 방금 그린 화면 캡처 (영상 썸네일)
   for (const ext of S.ext) ext.afterRender && ext.afterRender();
   boriTag.hidden = !!V.hideBoriTag;
   if (!V.hideBoriTag) placeTag(boriTag, V.bori, boriHeadH(), 0);
@@ -569,7 +571,18 @@ function demoTools(id, chained) {
   };
 }
 /* 장면을 처음 그릴 때(셰이더 준비) 화면이 잠깐 멈춤 → 실제로 몇 프레임 그려진 뒤에 자동 재생 시작 (멈춘 동안 시간이 흘러가 버리지 않게) */
-function nextFrames(n) { return new Promise(r => { const f = () => { if (--n <= 0) r(); else requestAnimationFrame(f); }; requestAnimationFrame(f); }); }
+/* 5차: rAF 횟수가 아니라 '실제로 그려진 프레임'이 n번 연달아 빠르게(<200ms) 지나갈 때까지 (첫 그리기 멈춤이 재생 시작 뒤로 밀리던 문제) */
+function nextFrames(n) {
+  return new Promise(r => {
+    const t0 = performance.now(); let ok = 0, no = V.frameNo || 0, lt = t0;
+    const f = () => {
+      const now = performance.now();
+      if ((V.frameNo || 0) !== no) { ok = now - lt < 200 ? ok + 1 : 0; lt = now; no = V.frameNo; }
+      if (ok >= n || now - t0 > 9000) r(); else requestAnimationFrame(f);
+    };
+    requestAnimationFrame(f);
+  });
+}
 function runSceneDemo(id, T) {
   const def = SCENES[id];
   return nextFrames(4).then(() => def.demo ? def.demo(T, V.ctx[id]) : undefined);

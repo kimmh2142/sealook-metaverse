@@ -6,6 +6,7 @@
 import * as THREE from '../../lib/three/three.module.min.js';
 import { registerScene, walkTo, face, faceTo, placeTag, toScreen, setLook, resetLook, fadeTo, sparkle, onLook } from './village3d.js';
 import { ITEMS, SEAT, makeGood } from './goods3d.js';
+import { buildRecord, recordDemo, shareDemo } from './record3d.js';
 import { makeCat, animateCat, setPose, applyLook } from './characters.js';
 import { box, cyl, sphere, canvasTex, div, mat, SAMPLES, sampleThumb } from './kit3d.js';
 
@@ -278,6 +279,12 @@ function build(V) {
     });
   }
   let tiltLoop = 0;
+
+  /* 영상으로 남기기 · 스티커 공유 (record3d.js) 에 넘겨 줄 것 */
+  function poseOnCushion(done, instant) {
+    if (instant) { V.bori.position.set(CUSHION.x, 0, CUSHION.z + 0.05); V.lift = 0.24; face(0.3); setPose(V.bori, 'belly'); return; }
+    V.look.cushion ? goCushion(done) : done && done();
+  }
 
   /* ---------------- 꾸미기 ---------------- */
   let decoOn = false;
@@ -618,19 +625,27 @@ function build(V) {
     }
   });
 
+  const rec = buildRecord(V, {
+    ui, $, openPop, closePop, popCard: () => popCard, poseOnCushion,
+    tv(on) { tvOn = on; }, startTilt() { if (V.look.tilt) { V.bori.userData.tilt = 1; tiltLoop = 2.8; } },
+    showCushion() { cushion.visible = true; }
+  });
   const ctxSelf = {
     scene, ext, colliders, layer, ui,
     cam: { dist: 8.6, h: 7.8, ahead: 1.7, lookY: 0.9, fov: 55, yaw: Math.PI, follow: false, clampX: [-1.2, 1.2], clampZ: [-1.8, 1.3] },
     bound(x, z) { return [Math.max(-W / 2 + 0.6, Math.min(W / 2 - 0.6, x)), Math.max(BACK + 0.65, Math.min(D / 2 - 0.3, z))]; },
     spawn: { x: 2.6, z: 2.6, ry: -Math.PI / 2 },
     onEnter(r) {
-      mode = /grow/.test(r) ? 'grow' : 'room';
-      if (r === 'demo-all') mode = V.roomMode === 'grow' ? 'grow' : 'room';
+      mode = /grow/.test(r) ? 'grow' : /record/.test(r) ? 'record' : /share/.test(r) ? 'share' : 'room';
+      if (r === 'demo-all') mode = ['grow', 'record', 'share'].indexOf(V.roomMode) >= 0 ? V.roomMode : 'room';
       ui.classList.toggle('mode-grow', mode === 'grow');
+      ui.classList.toggle('mode-record', mode === 'record');
+      ui.classList.toggle('mode-share', mode === 'share');
+      V.hideBoriTag = false;
       this.cam.clampX = mode === 'grow' ? [-0.2, 0.2] : [-1.2, 1.2];       // 닮아 가기: 창가·보리·책상이 한 화면에
       ui.classList.toggle('mode-room', mode === 'room');
-      V.el.querySelector('.v3d-top b').textContent = mode === 'grow' ? '닮아 가는 보리' : '보리의 방';
-      this.tip = mode === 'grow' ? '기록을 올려 보세요' : '탭해서 둘러봐요';
+      V.el.querySelector('.v3d-top b').textContent = { grow: '닮아 가는 보리', record: '보리의 하루', share: '스토리 공유' }[mode] || '보리의 방';
+      this.tip = { grow: '기록을 올려 보세요', record: '영상으로 남겨요', share: '스티커를 붙여요' }[mode] || '탭해서 둘러봐요';
       V.el.querySelector('.v3d-tip').textContent = V.demoOn ? '자동 재생 중' : this.tip;
       hop = null; tiltLoop = 0; busy = false; closePop(); hideCompare();
       $('.v3g-sheet').hidden = true; $('.v3g-card').hidden = true; $('.v3g-status').hidden = true; focusRing.hidden = true; focus = null;
@@ -646,6 +661,11 @@ function build(V) {
         ui.classList.add('placing');                                  // 다른 패널 숨김 (물건·보리를 가리지 않게)
         setTimeout(() => { if (item && V.look.boughtSpot < 0 && V.S && V.S.scene === scene) { const f = new THREE.Vector3(ARRIVE.x + 0.55, 0.2, ARRIVE.z + 1.0); f.free = true; V.camFocus = f; V.camZoom = 0.62; } }, 120);   // 들어오자마자 새 물건 쪽으로 다가감
       }
+      if (mode === 'record' || mode === 'share') {
+        tvOn = false;
+        V.bori.position.set(0.1, 0, -1.6); V.heading = -2.2;          // 방석 가까이에서 시작 (걷는 시간 줄임)
+        this.ready = rec.enter(mode) || Promise.resolve();
+      }
       if (mode === 'grow') {
         recs = doneCount();
         V.bori.position.set(DESK.x - 1.15, 0, DESK.z + 0.2); V.heading = -0.6;
@@ -656,7 +676,7 @@ function build(V) {
     /* 자동 재생용 */
     startPlace, placeAt, get item() { return item; }, spotMarks, get placeOnly() { return placeOnly; },
     openSheet, upload, showCompare, resetGrow, climbTower, openAlbum, openLetter, closePop, setSeason, moveDeco, decos, frames, mail, tower, album,
-    get mode() { return mode; }
+    get mode() { return mode; }, rec, V
   };
   return ctxSelf;
 }
@@ -732,7 +752,11 @@ async function roomDemo(T, ctx) {
 }
 
 registerScene({
-  id: 'room', routes: ['myroom3d', 'grow3d', 'demo-myroom3d', 'demo-grow3d'], title: '보리의 방', tip: '탭해서 둘러봐요', back: { place: 'home' }, build,
-  demo(T, ctx, r) { return (ctx.mode === 'grow' ? growDemo : ctx.placeOnly ? placeDemo : roomDemo)(T, ctx); }
+  id: 'room', routes: ['myroom3d', 'grow3d', 'record3d', 'share3d', 'demo-myroom3d', 'demo-grow3d', 'demo-record3d', 'demo-share3d'], title: '보리의 방', tip: '탭해서 둘러봐요', back: { place: 'home' }, build,
+  demo(T, ctx, r) {
+    if (ctx.mode === 'record') return recordDemo(T, ctx);
+    if (ctx.mode === 'share') return ctx.ready.then(() => shareDemo(T, ctx));
+    return (ctx.mode === 'grow' ? growDemo : ctx.placeOnly ? placeDemo : roomDemo)(T, ctx);
+  }
 });
 export { growDemo, roomDemo, placeDemo };
