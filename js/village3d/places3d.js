@@ -59,85 +59,113 @@ function roof(parent, w, h, d, color, y) {
   parent.add(m); return m;
 }
 
-/* ---------- 장소별 건물 (앞 = +Z) ---------- */
+/* ---------- 장소별 건물 (앞 = +Z) ----------
+   디자인 통일 3: 지도 일러스트처럼 나무·눈·돌 재질. 자리·크기(h·depth·circles·entryDist) = 이름표 위치는 예전 그대로 */
+/* 나무 판자 줄 (벽 앞에 가로 줄무늬) */
+function planks(g, w, h, z, y0, color) { for (let y = y0 + 0.45; y < y0 + h - 0.1; y += 0.5) box(g, w + 0.04, 0.05, 0.06, color, 0, y, z).castShadow = false; }
+/* 극장 스크린 그림: 일러스트 바다 + 해 + 물범 (캔버스) */
+function screenTex() {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 256;
+  const g = c.getContext('2d');
+  const sky = g.createLinearGradient(0, 0, 0, 150); sky.addColorStop(0, C('ill-sky-top')); sky.addColorStop(1, C('ill-sky-horizon'));
+  g.fillStyle = sky; g.fillRect(0, 0, 512, 150);
+  const sea = g.createLinearGradient(0, 150, 0, 256); sea.addColorStop(0, C('ill-sea-far')); sea.addColorStop(1, C('ill-sea-shallow'));
+  g.fillStyle = sea; g.fillRect(0, 150, 512, 106);
+  g.fillStyle = C('ill-lamp'); g.beginPath(); g.arc(380, 120, 30, 0, Math.PI * 2); g.fill();
+  g.fillStyle = C('ill-snow'); g.beginPath(); g.ellipse(200, 196, 70, 26, 0, 0, Math.PI * 2); g.fill();
+  g.beginPath(); g.arc(258, 178, 26, 0, Math.PI * 2); g.fill();
+  g.fillStyle = C('ill-shadow'); g.beginPath(); g.arc(266, 172, 4, 0, Math.PI * 2); g.arc(250, 172, 4, 0, Math.PI * 2); g.fill();
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
 const BUILD = {
-  theater(g) {
-    box(g, 8.4, 4.4, 5, C('place-01'), 0, 2.2, 0);
-    box(g, 8.8, 0.5, 5.4, C('place-02'), 0, 4.6, 0);
-    box(g, 6.2, 1.6, 0.4, C('place-03'), 0, 5.4, 2.4);                // 간판 받침
-    sign(g, '씰룩 극장', 5.6, 1.2, C('place-04'), C('place-05'), 0, 5.4, 2.62);
+  theater(g) {   // 바닷가 나무 스크린 + 나무 기둥 (theater.png 느낌)
+    box(g, 8.6, 0.3, 5, C('bld-deck'), 0, 0.15, 0);                    // 나무 마루
+    [-3.9, 3.9].forEach(x => { box(g, 0.55, 5.6, 0.55, C('bld-post'), x, 2.8, -0.6); box(g, 0.4, 0.3, 1.8, C('bld-post'), x, 0.45, 0.2); });
+    box(g, 7.4, 4.0, 0.3, C('bld-wood'), 0, 3.2, -0.85);                // 스크린 뒤판
+    const scr = new THREE.Mesh(new THREE.PlaneGeometry(6.8, 3.4), new THREE.MeshStandardMaterial({ map: screenTex(), roughness: 0.8, emissive: C('ill-snow'), emissiveIntensity: 0.12 }));
+    scr.position.set(0, 3.2, -0.69); g.add(scr);
+    box(g, 8.6, 0.45, 0.7, C('bld-post'), 0, 5.4, -0.6);                // 윗 들보
+    box(g, 9.0, 0.22, 2.2, C('bld-roof'), 0, 5.75, -0.3).rotation.x = -0.12;   // 작은 차양 지붕
+    sign(g, '씰룩 극장', 4.2, 0.9, C('bld-sign'), C('ill-lamp'), 0, 6.35, -0.2);
     const bulbs = [];
     for (let i = 0; i < 14; i++) {
-      const b = sphere(g, 0.1, C('place-06'), -2.9 + i * (5.8 / 13), 6.27, 2.62, { emissive: C('place-07'), emissiveIntensity: 1 });
+      const b = sphere(g, 0.1, C('ill-lamp'), -3.6 + i * (7.2 / 13), 5.1, -0.2, { emissive: C('ill-lamp'), emissiveIntensity: 1 });
       b.castShadow = false; bulbs.push(b);
     }
-    box(g, 2.2, 2.8, 0.3, C('place-08'), 0, 1.4, 2.5);                  // 문
-    box(g, 2.6, 0.25, 0.5, C('place-09'), 0, 2.95, 2.55);
-    [-2.9, 2.9].forEach(x => {                                       // 포스터
-      box(g, 1.5, 2, 0.12, C('place-10'), x, 2.2, 2.52);
-      box(g, 1.3, 1.8, 0.14, x < 0 ? C('sea') : C('place-11'), x, 2.2, 2.53);
-    });
-    cyl(g, 0.35, 0.35, 0.3, 10, C('place-12'), 0, 0.15, 3.4);            // 입구 매트 대신 동그란 발판
+    [-2.6, 0, 2.6].forEach(x => box(g, 1.8, 0.35, 0.6, C('bld-wood-light'), x, 0.5, 1.6));   // 앞줄 나무 의자
+    cyl(g, 0.35, 0.35, 0.3, 10, C('bld-mat'), 0, 0.15, 3.4);            // 입구 발판
     return { h: 6.6, depth: 5, circles: [[-2.8, 0, 2.7], [0, 0, 2.7], [2.8, 0, 2.7]], tick(t) { bulbs.forEach((b, i) => { b.material.emissiveIntensity = 0.5 + 0.5 * Math.sin(t * 4 + i * 0.9); }); } };
   },
-  shop(g) {
-    box(g, 5.2, 3.2, 4.2, C('place-13'), 0, 1.6, 0);
-    roof(g, 6.0, 1.6, 4.8, C('place-14'), 3.2);
+  shop(g) {      // 나무 벽 + 줄무늬 차양 (일러스트 가판대 색)
+    box(g, 5.2, 3.2, 4.2, C('bld-wood-light'), 0, 1.6, 0);
+    planks(g, 5.2, 3.2, 2.11, 0, C('bld-wood'));
+    [-2.6, 2.6].forEach(x => box(g, 0.3, 3.3, 0.3, C('bld-post'), x, 1.65, 2.05));
+    roof(g, 6.0, 1.6, 4.8, C('bld-roof'), 3.2);
     for (let i = 0; i < 6; i++) {                                    // 줄무늬 차양
-      const a = box(g, 5.6 / 6, 0.12, 1.4, i % 2 ? C('place-10') : C('place-15'), -2.8 + 5.6 / 12 + i * 5.6 / 6, 2.6, 2.6);
+      const a = box(g, 5.6 / 6, 0.12, 1.4, i % 2 ? C('ill-awning-white') : C('ill-awning'), -2.8 + 5.6 / 12 + i * 5.6 / 6, 2.6, 2.6);
       a.rotation.x = 0.35;
     }
-    box(g, 1.3, 2.2, 0.2, C('place-16'), -1.3, 1.1, 2.15);               // 문
-    box(g, 1.8, 1.2, 0.15, C('place-17'), 1.1, 1.7, 2.15, { emissive: C('place-18'), emissiveIntensity: 0.15 });
-    box(g, 2.2, 0.9, 0.9, C('place-19'), 1.1, 0.45, 2.8);                // 가판대
-    sphere(g, 0.22, C('place-20'), 0.6, 1.1, 2.8); sphere(g, 0.22, C('place-21'), 1.1, 1.1, 2.8); sphere(g, 0.22, C('place-22'), 1.6, 1.1, 2.8);
-    sign(g, '씰룩 상점', 2.8, 0.7, C('place-12'), C('place-10'), 0, 3.55, 2.42);
+    box(g, 1.3, 2.2, 0.2, C('bld-door'), -1.3, 1.1, 2.15);               // 문
+    box(g, 1.8, 1.2, 0.15, C('bld-window'), 1.1, 1.7, 2.15, { emissive: C('ill-lamp'), emissiveIntensity: 0.3 });
+    box(g, 2.2, 0.9, 0.9, C('bld-wood'), 1.1, 0.45, 2.8);                // 가판대
+    sphere(g, 0.22, C('ill-autumn-gold'), 0.6, 1.1, 2.8); sphere(g, 0.22, C('ill-cherry'), 1.1, 1.1, 2.8); sphere(g, 0.22, C('ill-sea-shallow'), 1.6, 1.1, 2.8);
+    sign(g, '씰룩 상점', 2.8, 0.7, C('bld-sign'), C('ill-awning-white'), 0, 3.55, 2.42);
     return { h: 5.2, depth: 4.2, circles: [[-1.3, 0, 2.3], [1.3, 0, 2.3]] };
   },
-  home(g) {
-    box(g, 4.8, 3, 4.2, C('place-23'), 0, 1.5, 0);
-    roof(g, 5.8, 2.2, 4.8, C('place-24'), 3);
-    box(g, 1.2, 2, 0.2, C('place-25'), 0, 1, 2.15);                       // 문
-    sphere(g, 0.08, C('place-20'), 0.38, 1, 2.3);
+  home(g) {      // 눈 덮인 지붕의 나무 오두막
+    box(g, 4.8, 3, 4.2, C('bld-wood'), 0, 1.5, 0);
+    planks(g, 4.8, 3, 2.11, 0, C('bld-post'));
+    [[-2.4, 2.1], [2.4, 2.1], [-2.4, -2.1], [2.4, -2.1]].forEach(([x, z]) => box(g, 0.32, 3.1, 0.32, C('bld-post'), x, 1.55, z));
+    roof(g, 6.2, 2.3, 5.0, C('bld-roof'), 2.95);
+    roof(g, 5.9, 2.2, 4.7, C('ill-snow'), 3.16).castShadow = false;      // 지붕 위 눈
+    box(g, 1.2, 2, 0.2, C('bld-door'), 0, 1, 2.15);                       // 문
+    sphere(g, 0.08, C('ill-autumn-gold'), 0.38, 1, 2.3);
     [-1.6, 1.6].forEach(x => {                                       // 창문(따뜻한 불빛)
-      box(g, 1, 1, 0.15, C('place-26'), x, 1.8, 2.12, { emissive: C('place-09'), emissiveIntensity: 0.35 });
-      box(g, 1.15, 0.1, 0.25, C('place-10'), x, 1.25, 2.2);
+      box(g, 1, 1, 0.15, C('bld-window'), x, 1.8, 2.12, { emissive: C('ill-lamp'), emissiveIntensity: 0.55 });
+      box(g, 1.15, 0.1, 0.25, C('ill-snow'), x, 1.25, 2.2);
+      g.add(glow(C('lamp-glow'), 1.6, x, 1.8, 2.3, 0.35));
     });
-    box(g, 0.6, 1.4, 0.6, C('place-27'), 1.5, 4.4, -0.8);                // 굴뚝
-    box(g, 2.0, 0.25, 0.6, C('place-10'), 0, 0.12, 2.6);                 // 계단
-    [-1.9, 1.9].forEach(x => { sphere(g, 0.45, C('place-28'), x, 0.4, 2.5, { flatShading: true }); });
+    box(g, 0.6, 1.4, 0.6, C('bld-stone'), 1.5, 4.4, -0.8);                // 굴뚝
+    box(g, 0.72, 0.18, 0.72, C('ill-snow'), 1.5, 5.15, -0.8);
+    box(g, 2.0, 0.25, 0.6, C('bld-stone'), 0, 0.12, 2.6);                 // 계단
+    [-1.9, 1.9].forEach(x => { sphere(g, 0.45, C('ill-snow-shade'), x, 0.4, 2.5, { flatShading: true }); });   // 눈 덮인 덤불
     return { h: 5.6, depth: 4.2, circles: [[-1.2, 0, 2.2], [1.2, 0, 2.2]] };
   },
-  shelter(g) {
-    cyl(g, 3, 3.2, 0.3, 6, C('place-29'), 0, 0.15, 0);
-    [[-2, -2], [2, -2], [-2, 2], [2, 2]].forEach(([x, z]) => cyl(g, 0.16, 0.18, 2.8, 8, C('place-30'), x, 1.6, z));
-    const rf = cyl(g, 0, 3.6, 1.6, 6, C('place-31'), 0, 3.8, 0, { flatShading: true });
+  shelter(g) {   // 나무 정자
+    cyl(g, 3, 3.2, 0.3, 6, C('bld-deck'), 0, 0.15, 0);
+    [[-2, -2], [2, -2], [-2, 2], [2, 2]].forEach(([x, z]) => cyl(g, 0.16, 0.18, 2.8, 8, C('bld-post'), x, 1.6, z));
+    const rim = cyl(g, 3.3, 3.3, 0.22, 6, C('bld-post'), 0, 3.05, 0); rim.rotation.y = Math.PI / 6;
+    const rf = cyl(g, 0, 3.6, 1.6, 6, C('ill-roof-moss'), 0, 3.95, 0, { flatShading: true });
     rf.rotation.y = Math.PI / 6;
-    sphere(g, 0.25, C('place-05'), 0, 4.7, 0, { emissive: C('place-20'), emissiveIntensity: 0.6 });
-    box(g, 2.4, 0.2, 0.7, C('place-19'), 0, 0.75, -1.1);                 // 벤치
-    box(g, 2.4, 0.6, 0.12, C('place-19'), 0, 1.15, -1.45);
-    cyl(g, 0.55, 0.45, 0.25, 14, C('place-10'), 1.2, 0.43, 0.6);         // 쿠션
-    const lamp = sphere(g, 0.2, C('place-32'), -1.6, 2.6, 1.6, { emissive: C('place-20'), emissiveIntensity: 0.9 });
+    sphere(g, 0.25, C('ill-lamp'), 0, 4.85, 0, { emissive: C('ill-lamp'), emissiveIntensity: 0.6 });
+    box(g, 2.4, 0.2, 0.7, C('bld-wood-light'), 0, 0.75, -1.1);                 // 벤치
+    box(g, 2.4, 0.6, 0.12, C('bld-wood-light'), 0, 1.15, -1.45);
+    cyl(g, 0.55, 0.45, 0.25, 14, C('ill-awning-white'), 1.2, 0.43, 0.6);         // 쿠션
+    const lamp = sphere(g, 0.2, C('ill-lamp'), -1.6, 2.6, 1.6, { emissive: C('ill-lamp'), emissiveIntensity: 0.9 });
     lamp.castShadow = false;
+    g.add(glow(C('lamp-glow'), 1.7, -1.6, 2.6, 1.6));
     return { h: 5.2, depth: 6, circles: [[0, 0, 2.9]], tick(t) { lamp.material.emissiveIntensity = 0.7 + 0.25 * Math.sin(t * 2.3); } };
   },
-  hill(g) {
-    const mound = new THREE.Mesh(new THREE.SphereGeometry(5, 24, 14, 0, Math.PI * 2, 0, Math.PI / 2), mat(C('place-33'), { flatShading: true }));
+  hill(g) {      // 언덕 위 천문대 (밤빛 지붕)
+    const mound = new THREE.Mesh(new THREE.SphereGeometry(5, 24, 14, 0, Math.PI * 2, 0, Math.PI / 2), mat(C('bld-hill'), { flatShading: true }));
     mound.scale.set(1, 0.55, 1); mound.position.y = -0.05; mound.receiveShadow = true; mound.castShadow = true;
     g.add(mound);
-    for (let i = 0; i < 6; i++) {                                    // 오르막 계단
-      const s = box(g, 1.6, 0.25, 0.7, C('place-29'), 0, 0.15 + i * 0.4, 4.6 - i * 0.62);
+    for (let i = 0; i < 6; i++) {                                    // 오르막 돌계단
+      const s = box(g, 1.6, 0.25, 0.7, C('bld-stone'), 0, 0.15 + i * 0.4, 4.6 - i * 0.62);
       s.receiveShadow = true;
     }
-    cyl(g, 1.5, 1.6, 1.6, 16, C('place-34'), 0, 3.4, -0.4);              // 천문대
-    const dome = new THREE.Mesh(new THREE.SphereGeometry(1.5, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2), mat(C('place-35')));
-    dome.position.set(0, 4.2, -0.4); dome.castShadow = true; g.add(dome);
-    const scope = cyl(g, 0.22, 0.28, 1.8, 10, C('place-36'), 0.6, 5.0, -0.2);
+    cyl(g, 1.5, 1.6, 1.6, 16, C('ill-wall'), 0, 3.4, -0.4);              // 천문대 벽
+    cyl(g, 1.62, 1.62, 0.2, 16, C('bld-post'), 0, 4.2, -0.4);
+    const dome = new THREE.Mesh(new THREE.SphereGeometry(1.5, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2), mat(C('ill-night-roof')));
+    dome.position.set(0, 4.25, -0.4); dome.castShadow = true; g.add(dome);
+    const scope = cyl(g, 0.22, 0.28, 1.8, 10, C('bld-post'), 0.6, 5.0, -0.2);
     scope.rotation.z = -0.8; scope.rotation.x = 0.3;
-    box(g, 0.8, 1.1, 0.15, C('place-36'), 0, 3.1, 1.12);                  // 문
-    const star = new THREE.Mesh(new THREE.OctahedronGeometry(0.4, 0), mat(C('place-37'), { emissive: C('place-38'), emissiveIntensity: 1.2 }));
+    box(g, 0.8, 1.1, 0.15, C('bld-door'), 0, 3.1, 1.12);                  // 문
+    const star = new THREE.Mesh(new THREE.OctahedronGeometry(0.4, 0), mat(C('ill-lamp'), { emissive: C('ill-lamp'), emissiveIntensity: 1.2 }));
     star.position.set(0, 6.6, -0.4); g.add(star);
-    return { h: 7.4, depth: 6, circles: [[0, 0, 4.4]], entryDist: 6.4, tick(t) { star.rotation.y = t * 1.2; star.position.y = 6.6 + Math.sin(t * 2) * 0.15; } };
+    const sg = glow(C('lamp-glow'), 2.2, 0, 6.6, -0.4, 0.6); g.add(sg);
+    return { h: 7.4, depth: 6, circles: [[0, 0, 4.4]], entryDist: 6.4, tick(t) { star.rotation.y = t * 1.2; star.position.y = sg.position.y = 6.6 + Math.sin(t * 2) * 0.15; } };
   }
 };
 
