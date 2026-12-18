@@ -11,7 +11,9 @@ import { C } from './palette3d.js';
 /* ---- 시간 설정 (ms) ---- */
 export const VIDEO = {
   fade: 420,                                                   // 장면 사이 하얀 전환
-  plaza: { walk: 2600, say: 1800 },                            // 03 광장: 보리가 분수 쪽으로 몇 걸음 + 인사
+  entrance: { walk: 700, look: 300, pick: 300, answer: 330, make: 200, tag: 2250, card: 1200 },   // 02 입구 태그 등록 (사진 올리기 1초·로딩 1.3초는 입구 장면 값)
+  toPlaza: { press: 250 },                                     // 03 입구 → 광장 (하얀 전환, 다시 '들어가기' 없음)
+  plaza: { walk: 2600, say: 1800, hold: 2500 },                // 03 광장: 보리가 분수 쪽으로 몇 걸음 + 인사 + 이웃들 보기
   cinema: { sit: 2600, react: 750, after: 1500 },              // 04 극장: 앉기 → 반응 3번
   shop: { panel: 1300, pick: 800, done: 1500 },                // 05 상점: 추천 → 고르기 → 데려가기(건네기 2.3초) → 완료 카드
   home: { look: 700, open: 650, use: 3900, after: 250 },       // 06 우리 집: 새 물건 보기 → 자리 → 놓기·사용
@@ -72,12 +74,13 @@ function goScene(id, route, T) {
   });
 }
 /* 처음 그릴 때 멈추지 않게: 숨은 채로 장면을 모두 한 번씩 그려 둠 (셰이더·텍스처 준비) */
+const ROUTE = { village: 'village3d', theater: 'theater3d', shop: 'shop3d', room: 'myroom3d', entrance: 'entrance3d' };
 function prewarm() {
   const cur = V.S && V.S.def.id;
-  for (const [id, r] of [['theater', 'theater3d'], ['shop', 'shop3d'], ['room', 'myroom3d'], ['entrance', 'entrance3d']]) {
+  for (const [id, r] of [['village', 'village3d'], ['theater', 'theater3d'], ['shop', 'shop3d'], ['room', 'myroom3d'], ['entrance', 'entrance3d']]) {
     try { switchTo(id, r); V.renderer.compile(V.S.scene, V.camera); V.renderer.render(V.S.scene, V.camera); } catch (e) { console.warn('[video] prewarm', id, e); }
   }
-  switchTo(cur || 'village', cur === 'room' ? 'myroom3d' : 'village3d');
+  switchTo(cur || 'village', ROUTE[cur] || 'village3d');
 }
 
 const steps = {
@@ -85,13 +88,44 @@ const steps = {
   async prepare(opts = {}) {
     hold();
     resetLook(false);
-    setLook({ tag: '#0317', tagLine: '높은 곳을 좋아하는 밤의 우다다, 다정한 탐험가', traits: ['높은 곳이 좋아요', '밤에 우다다', '먼저 다가가요'] });
+    if (!opts.fresh) setLook({ tag: '#0317', tagLine: '높은 곳을 좋아하는 밤의 우다다, 다정한 탐험가', traits: ['높은 곳이 좋아요', '밤에 우다다', '먼저 다가가요'] });   // fresh: 태그는 입구에서 새로 받음
     Object.assign(GROW_STEP, VIDEO.grow.step);
     Object.assign(DEMO_REC, VIDEO.rec);
     Object.assign(DEMO_SHARE, VIDEO.share);
     if (!opts.noWarm) prewarm();
     V.input = false;
     return true;
+  },
+  /* 02 입구(앱에서 '마을 입구 · 태그 등록' 탭 → 원형 전환으로 들어온 곳): 부스 → 사진 → 질문 3개 → #0317 태그 → 태그 카드
+     답은 '높은 곳이 좋아요 · 밤에 우다다 · 먼저 다가가요' → 상점 추천 첫 번째가 물범 스크래처 */
+  async entrance() {
+    const T = tools(), D = VIDEO.entrance, ctx = V.ctx.entrance;
+    hold(); tipBack();
+    V.bori.position.set(0.85, 0, -0.65); V.heading = V.bori.rotation.y = Math.PI;
+    T.tapAt(ctx.booth, 1.2);
+    await T.walk(0.85, -1.5, D.walk);
+    if (!T.alive()) return false;
+    if (ctx.step !== 'photo') ctx.show('photo');
+    if (!await T.wait(D.look)) return false;
+    const ph = ctx.panel.querySelector('[data-p="0"]');
+    T.press(ph); ctx.pickPhoto(ph);
+    if (!await T.wait(D.pick + 1000 + 150)) return false;           // 사진 올리는 중 1초 (입구 장면 값)
+    if (ctx.step !== 'q') ctx.show('q');
+    for (const [q, a] of [[0, 2], [1, 0], [2, 1]]) {
+      T.tapEl(ctx.panel.querySelector('[data-q="' + q + '"][data-a="' + a + '"]'));
+      if (!await T.wait(D.answer)) return false;
+    }
+    T.tapEl(ctx.panel.querySelector('.v3e-make'));
+    if (!await T.wait(D.make + D.tag)) return false;                // 로딩 1.3초 → 태그가 날아와 달림
+    return T.wait(D.card);
+  },
+  /* 03 입구 → 광장: 태그 카드의 '마을로 가기' → 하얀 전환으로 바로 광장 (앱의 '들어가기' 다시 없음) */
+  async toPlaza() {
+    const T = tools();
+    const go = V.ctx.entrance.panel.querySelector('.v3e-go');
+    T.press(go);
+    await T.wait(VIDEO.toPlaza.press);
+    return goScene('village', 'village3d', T);
   },
   /* 03 광장: 위에서 내려온 뒤 보리가 분수 쪽으로 걸으며 이웃에게 인사 */
   async plaza() {
@@ -102,7 +136,7 @@ const steps = {
     T.say('이웃들 안녕! 👋', VIDEO.plaza.say);
     await w; V.speed = 4.2;
     faceTo(0, 0);
-    return T.wait(300);
+    return T.wait(VIDEO.plaza.hold);
   },
   /* 04 극장으로 (앱 '상영작 고르기' 시트는 부모가 이 위에 띄움) */
   async cinemaEnter() {
