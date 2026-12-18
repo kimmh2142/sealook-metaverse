@@ -446,3 +446,7 @@ body.sl-app #phone > .status{display:none}
   animation:v3dAurora 16s ease-in-out infinite alternate}
 @keyframes v3dAurora{from{transform:translateX(-6%) skewX(6deg)}to{transform:translateX(9%) skewX(-8deg)}}
 .v3d:not([data-scene="village"]):not([data-scene="theater"]):not([data-scene="entrance"]) .v3d-sky{display:none}
+/* 공기감: 3D 그림 채도 12% 낮춤 + 가장자리 남색 비네팅 (UI·이름표는 그대로 선명) */
+.v3d canvas{filter:saturate(.88)}
+.v3d-vig{position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:radial-gradient(120% 90% at 50% 45%,transparent 58%,color-mix(in srgb,var(--sl3-ill-shadow) 34%,transparent) 100%)}

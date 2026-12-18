@@ -139,7 +139,7 @@
 /* ===== 3D 장면 색 (디자인 통일 3) — 3D 코드(js/village3d)의 색은 모두 여기서만 정한다. JS 는 palette3d.js 의 C('이름') 으로 읽음 ===== */
 :root {
   /* --- characters.js --- */
-  --sl3-char-01: #2c4a3a;        /* const blobMat = new THREE.MeshBasicMaterial({ color: '#2c4a3a', transparent: true, opacity */
+  --sl3-char-01: var(--sl3-ill-shadow);        /* const blobMat = new THREE.MeshBasicMaterial({ color: '#2c4a3a', transparent: true, opacity */
   --sl3-char-02: #fff6ea;        /* const fur = mat(c.body), belly = mat(c.belly || '#fff6ea'), pink = mat('#ff9fb0'), dark =  */
   --sl3-char-03: #ff9fb0;        /* const fur = mat(c.body), belly = mat(c.belly || '#fff6ea'), pink = mat('#ff9fb0'), dark =  */
   --sl3-char-04: #2a2230;        /* const fur = mat(c.body), belly = mat(c.belly || '#fff6ea'), pink = mat('#ff9fb0'), dark =  */
@@ -206,9 +206,9 @@
   --sl3-goods-18: #ffd0e4;       /* const t = new THREE.Mesh(new THREE.ConeGeometry(0.5, 0.75, 4), mat('#ffd0e4')); t.position */
   --sl3-goods-19: #6b4a5a;       /* sphere(g, 0.2, '#6b4a5a', 0, 0.2, 0.3).scale.set(1, 1.1, 0.3); */
   /* --- kit3d.js --- */
-  --sl3-light-sky: #e4f4ff;      /* const hemi = new THREE.HemisphereLight(o.sky || '#e4f4ff', o.ground || '#f3e2c4', o.hemi | */
-  --sl3-light-ground: #f3e2c4;   /* const hemi = new THREE.HemisphereLight(o.sky || '#e4f4ff', o.ground || '#f3e2c4', o.hemi | */
-  --sl3-sun: #fff0dc;            /* const sun = new THREE.DirectionalLight(o.sun || '#fff0dc', o.sunI || 2.2); */
+  --sl3-light-sky: var(--sl3-ill-fill);      /* const hemi = new THREE.HemisphereLight(o.sky || '#e4f4ff', o.ground || '#f3e2c4', o.hemi | */
+  --sl3-light-ground: var(--sl3-ill-grass-dark);   /* const hemi = new THREE.HemisphereLight(o.sky || '#e4f4ff', o.ground || '#f3e2c4', o.hemi | */
+  --sl3-sun: var(--sl3-ill-sun);            /* const sun = new THREE.DirectionalLight(o.sun || '#fff0dc', o.sunI || 2.2); */
   --sl3-sea: var(--sl3-ill-sea-near);            /* const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: '#7fd4ea', roughness */
   --sl3-kit-01: #c99a6a;         /* const s = box(g, 0.04, 0.01, D, o.plankLine || '#c99a6a', -W / 2 + i * W / o.planks, 0.005 */
   --sl3-kit-02: #ffe7c2;         /* { emo: '☀️', cap: '창가 낮잠', bg: '#ffe7c2' }, */
@@ -435,6 +435,7 @@
   --sl3-sea-foam: var(--sl3-ill-snow);
   --sl3-cloud: var(--sl3-ill-snow);
   --sl3-flower-3: var(--sl3-ill-snow);
+  --sl3-lamp-glow: var(--sl3-ill-lamp);
 }
 
 /* --- 직접 넣은 것 (캔버스 투명도·SVG 스티커·썸네일) --- */
@@ -466,7 +467,7 @@
   --sl3-ill-sea-shallow: #7cc4bb;  /* 해변 가까운 옥빛 */
   --sl3-ill-sand: #dcbf91;         /* 모래 (해변 밝은 면) */
   --sl3-ill-sand-shade: #b58c65;   /* 모래 그늘 */
-  --sl3-ill-grass: #9aa65f;        /* 잔디 (언덕 오른쪽) — 살짝 노란 올리브 */
+  --sl3-ill-grass: #a6ae66;        /* 잔디 (언덕 오른쪽) — 살짝 노란 올리브 */
   --sl3-ill-grass-light: #b7b56f;  /* 잔디 밝은 얼룩 */
   --sl3-ill-grass-dark: #6f7a45;   /* 잔디 짙은 얼룩 */
   --sl3-ill-dirt: #b49a64;         /* 흙길 (언덕 길) */
@@ -495,6 +496,6 @@
   --sl3-ill-awning-white: #f3ebe1; /* 상점 줄무늬 차양 흰색 */
   --sl3-ill-lamp: #ffd98a;         /* 가로등·창 불빛 */
   --sl3-ill-sun: #ffe3ad;          /* 주광 (따뜻한 노랑) */
-  --sl3-ill-fill: #9fb8e0;         /* 보조광 (푸른 빛) */
+  --sl3-ill-fill: #b8cbe8;         /* 보조광 (푸른 빛) */
   --sl3-ill-shadow: #2b3b5e;       /* 그림자 (검정 대신 남색) */
 }

@@ -5,6 +5,7 @@ import { mat } from './characters.js';
 import { colliders, stoneTexture } from './world.js';
 import { onInit, onOpen, walkTo, toScreen, fadeTo, snap, api } from './village3d.js';
 import { C } from './palette3d.js';
+import { glow } from './kit3d.js';
 /* 3D 실내가 있는 장소는 그쪽으로, 나머지(쉼터·별빛 언덕)는 기존 2D 화면으로 */
 const INDOOR = { theater: 'theater3d', shop: 'shop3d', home: 'myroom3d' };
 
@@ -168,6 +169,7 @@ function buildPlaza(scene) {
   [[5.4, 3.2], [-5.4, 3.2], [5.4, -3.2], [-5.4, -3.2]].forEach(([x, z]) => {
     cyl(g, 0.08, 0.1, 2.6, 8, C('lamp-post'), x, 1.3, z);
     const l = sphere(g, 0.28, C('lamp-bulb'), x, 2.75, z, { emissive: C('place-05'), emissiveIntensity: 0.7 }); l.castShadow = false;
+    g.add(glow(C('lamp-glow'), 1.9, x, 2.75, z));                          // 아주 약한 블룸 대신: 더해지는 빛 번짐
     colliders.push({ x, z, r: 0.25 });
   });
   colliders.push({ x: 0, z: 0, r: 2.7 });

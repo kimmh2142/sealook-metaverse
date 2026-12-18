@@ -3,7 +3,7 @@
 import * as THREE from '../../lib/three/three.module.min.js';
 import { mat } from './characters.js';
 import { skyTexture } from './world.js';
-import { C } from './palette3d.js';
+import { C, CA } from './palette3d.js';
 
 export { mat };
 export function box(parent, w, h, d, color, x, y, z, o = {}) {
@@ -134,4 +134,19 @@ export const SAMPLES = [
 export function sampleThumb(s, i, video) {
   return '<span class="v3d-thumb" style="background:linear-gradient(140deg,' + C('kit-thumb') + ',' + s.bg + ')"><i>' + s.emo + '</i>' +
     (video ? '<em>▶ 0:0' + (3 + i % 6) + '</em>' : '') + '<small>' + s.cap + '</small></span>';
+}
+
+/* 빛 번짐 (블룸 후처리 대신 가벼운 스프라이트): 가로등·창·별 둘레에 더해지는 동그란 빛 — 디자인 통일 3 */
+let glowTex = null;
+export function glow(color, size, x, y, z, opacity = 0.55) {
+  if (!glowTex) {
+    const c = document.createElement('canvas'); c.width = c.height = 64;
+    const g = c.getContext('2d'), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    gr.addColorStop(0, CA('ill-lamp', 1)); gr.addColorStop(0.35, CA('ill-lamp', 0.35)); gr.addColorStop(1, CA('ill-lamp', 0));
+    g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
+    glowTex = new THREE.CanvasTexture(c); glowTex.colorSpace = THREE.SRGBColorSpace;
+  }
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color, transparent: true, opacity, blending: THREE.AdditiveBlending, depthWrite: false, fog: true }));
+  sp.position.set(x, y, z); sp.scale.setScalar(size);
+  return sp;
 }
