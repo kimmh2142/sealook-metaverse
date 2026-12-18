@@ -1,6 +1,6 @@
 /* 내 방 안에서 이어지는 두 장면
    · #record3d  영상으로 남기기: 닮아 간 보리가 특징대로 행동(창가 방석 → 배 뒤집고 눕기 → 씰룩 TV에 갸웃)
-                → "🎥 영상으로 남기기" → 뷰파인더·REC 연출(실제 녹화 아님) → 찰칵 + 썸네일이 앨범으로 → '보리의 하루' 카드
+                → "🎥 영상으로 남기기" → 뷰파인더·REC 연출(실제 녹화 아님) → 찰칵 + 썸네일이 앨범으로 → '앨범' 카드
    · #share3d   스티커 붙여 스토리 공유: 9:16 미리보기 + 씰룩 스티커 서랍(탭해서 붙이고 끌어서 옮기고 ↻ 로 살짝 회전)
                 → "스토리에 올리기" → 일반 공유 시트(실제 앱 로고 없음) → 공유 완료 화면. 실제 SNS 연동 없음.
    움직임은 CSS 애니메이션 대신 requestAnimationFrame 으로 (3D 화면이 바쁠 때 CSS 투명도 애니메이션이 멈추는 경우가 있었음) */
@@ -16,7 +16,7 @@ export const DEMO_REC = {      // #demo-record3d 약 10초
   press: 400,     // 버튼 누름
   rec: 3600,      // 녹화 연출 (카메라가 천천히 다가감)
   fly: 1200,      // 찰칵 + 썸네일이 앨범으로
-  card: 2200      // '보리의 하루' 카드
+  card: 2200      // '앨범' 카드
 };
 export const DEMO_SHARE = {    // #demo-share3d 약 12초
   intro: 2200,    // 자막 + 미리보기
@@ -57,14 +57,14 @@ export function buildRecord(V, R) {
     '<button type="button" class="v3d-btn v3c-btn rec-only">🎥 영상으로 남기기</button>' +
     '<button type="button" class="v3c-albumbtn rec-only" aria-label="앨범">📒<b hidden>0</b></button>' +
     '<div class="v3c-vf rec-only" hidden><i class="c1"></i><i class="c2"></i><i class="c3"></i><i class="c4"></i>' +
-    '<span class="v3c-rec"><i></i>REC <b>00:00</b></span><span class="v3c-meta">HD · 보리의 하루</span><span class="v3c-cross"></span></div>' +
+    '<span class="v3c-rec"><i></i>REC <b>00:00</b></span><span class="v3c-meta">HD · 앨범</span><span class="v3c-cross"></span></div>' +
     '<div class="v3c-flash" hidden></div>' +
     '<img class="v3c-fly" hidden alt="">' +
     '<div class="v3c-saved rec-only" hidden></div>' +
     /* 스티커 붙여 공유 */
     '<div class="v3h share-only">' +
       '<div class="v3h-story"><img class="v3h-bg" alt=""><div class="v3h-bar"><i></i></div>' +
-      '<div class="v3h-who"><span>🐾</span><b>보리의 하루</b><small>방금</small></div><div class="v3h-layer"></div></div>' +
+      '<div class="v3h-who"><span>🐾</span><b>앨범</b><small>방금</small></div><div class="v3h-layer"></div></div>' +
       '<div class="v3h-drawer"><div class="v3h-dt"><b>씰룩 스티커</b><small>탭해서 붙이고, 끌어서 옮겨요</small></div>' +
       '<div class="v3h-stickers">' + STICKERS.map(s => '<button type="button" data-st="' + s.id + '" class="' + (s.w ? 'seal' : 'chip') + '">' + s.html('#0317') + '</button>').join('') + '</div>' +
       '<p class="v3h-note">공유는 보호자가 고른 장면만 · 씰룩 스티커는 권리자 승인 이미지</p>' +
@@ -77,7 +77,7 @@ export function buildRecord(V, R) {
         '<button type="button" data-app="more"><span>⋯</span>더보기</button></div>' +
         '<p class="v3h-note">실제 SNS 로 보내지 않아요 · 시연용</p><button type="button" class="v3d-btn ghost v3h-cancel">취소</button></div>' +
       '<div class="v3h-done" hidden><div class="v3h-mini"></div><div class="v3h-hearts"></div><b class="v3h-ok">공유 완료!</b>' +
-        '<p>보리의 하루가 내 스토리에 올라갔어요</p><div class="v3h-dbtns"><button type="button" class="v3d-btn ghost v3h-again">스티커 다시 꾸미기</button><button type="button" class="v3d-btn mint v3h-home">🏠 내 방으로</button></div></div>' +
+        '<p>앨범 영상이 내 스토리에 올라갔어요</p><div class="v3h-dbtns"><button type="button" class="v3d-btn ghost v3h-again">스티커 다시 꾸미기</button><button type="button" class="v3d-btn mint v3h-home">🏠 내 방으로</button></div></div>' +
     '</div>');
 
   /* ================= 영상으로 남기기 ================= */
@@ -166,7 +166,7 @@ export function buildRecord(V, R) {
     });
   }
   function cardHtml(e, i) {
-    return '<div class="v3c-day"><img src="' + e.thumb + '" alt=""><div><b>보리의 하루</b><small>' + e.date + '</small><p>' + e.line + '</p>' +
+    return '<div class="v3c-day"><img src="' + e.thumb + '" alt=""><div><b>앨범</b><small>' + e.date + '</small><p>' + e.line + '</p>' +
       '<button type="button" class="v3d-btn mint v3c-share" data-i="' + i + '">공유하기</button></div></div>';
   }
   function showSaved(entry) {
@@ -298,7 +298,7 @@ export function buildRecord(V, R) {
 export async function recordDemo(T, ctx) {
   const D = DEMO_REC, rec = ctx.rec;
   T.mark('@start');
-  T.caption('우리 아이를 닮은 보리의 하루');
+  T.caption('우리 아이를 닮은 순간을 앨범에');
   const b0 = performance.now();
   await Promise.race([rec.behave(), T.wait(D.behave + 1500)]);
   if (!await T.wait(Math.max(900, D.behave - (performance.now() - b0)))) return;   // 갸웃하는 모습이 보이게
@@ -310,7 +310,7 @@ export async function recordDemo(T, ctx) {
   if (!T.alive()) return;
   T.mark('녹화·저장');
   if (!await T.wait(D.card)) return;
-  T.mark('보리의 하루 카드');
+  T.mark('앨범 카드');
 }
 export async function shareDemo(T, ctx) {
   const D = DEMO_SHARE, rec = ctx.rec, ui = ctx.ui;

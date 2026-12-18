@@ -646,7 +646,7 @@ function build(V) {
       V.hideBoriTag = false;
       this.cam.clampX = mode === 'grow' ? [-0.2, 0.2] : [-1.2, 1.2];       // 닮아 가기: 창가·보리·책상이 한 화면에
       ui.classList.toggle('mode-room', mode === 'room');
-      V.el.querySelector('.v3d-top b').textContent = { grow: '닮아 가는 보리', record: '보리의 하루', share: '스토리 공유' }[mode] || '보리의 방';
+      V.el.querySelector('.v3d-top b').textContent = { grow: '닮아 가는 보리', record: '앨범', share: '스토리 공유' }[mode] || '보리의 방';
       this.tip = { grow: '기록을 올려 보세요', record: '영상으로 남겨요', share: '스티커를 붙여요' }[mode] || '탭해서 둘러봐요';
       V.el.querySelector('.v3d-tip').textContent = V.demoOn ? '자동 재생 중' : this.tip;
       hop = null; tiltLoop = 0; busy = false; closePop(); hideCompare();

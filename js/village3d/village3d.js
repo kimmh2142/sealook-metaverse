@@ -23,7 +23,7 @@ let running = false;
 
 /* ---------------- 보리 외형 상태 (모든 장면 공유, 새로고침해도 유지) ---------------- */
 const LOOK_KEY = 'sealook.v3d.look';
-function defaultLook() { return { stripes: false, cushion: false, belly: false, eyes: false, tilt: false, tag: null, tagLine: '', traits: [], bought: null, boughtSpot: -1, album: [], stickers: [] }; }   // album: 영상으로 남긴 '보리의 하루', stickers: 공유 스티커   // bought: 상점에서 데려온 물건(내 방에 놓임)
+function defaultLook() { return { stripes: false, cushion: false, belly: false, eyes: false, tilt: false, tag: null, tagLine: '', traits: [], bought: null, boughtSpot: -1, album: [], stickers: [] }; }   // album: 영상으로 남긴 앨범, stickers: 공유 스티커   // bought: 상점에서 데려온 물건(내 방에 놓임)
 function loadLook() {
   try { return Object.assign(defaultLook(), JSON.parse(sessionStorage.getItem(LOOK_KEY)) || {}, { eyes: false }); } catch (e) { return defaultLook(); }   // 눈 색 특징은 뺌(3차)
 }
