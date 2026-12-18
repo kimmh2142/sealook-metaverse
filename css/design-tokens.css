@@ -1,0 +1,131 @@
+/* 디자인 토큰 — 준호 앱(SEALOOK ON)에서 뽑은 값. 3D 마을 UI의 색은 이 파일에서만 정의한다.
+   출처: SEALOOK ON css/app.css 의 'SEALOOK 365' 블록(파란 테마) · css/on.css · 홈/씰룩 마을 화면 실제 계산값(390×844)
+   이름은 모두 --sl- 로 시작 (기존 2D 화면의 변수와 겹치지 않게). 3D 장면(모델·조명·땅·건물) 색은 아직 JS 안에 있음 → 다음 단계에서 이 토큰으로 옮길 예정. */
+:root {
+  /* ---------- 색: 배경 ---------- */
+  --sl-bg: #ffffff;              /* 화면 바탕 (#phone) */
+  --sl-bg-page: #dcecfb;         /* 폰 바깥 바탕 (:root background) */
+  --sl-surface: #ffffff;         /* 카드 (section) */
+  --sl-surface-soft: #edf4ff;    /* 기본 버튼 바탕 (button) */
+  --sl-surface-tint: #eff7ff;    /* 연한 카드 (.mint) */
+  --sl-brief-1: #e7f3ff;         /* 요약 카드 그라데이션 (.brief) */
+  --sl-brief-2: #f0f7ff;
+  --sl-brief-3: #eaf1ff;
+  --sl-tile-1: #edf7ff;          /* 아이콘 타일 그라데이션 (.shortcuts span) */
+  --sl-tile-2: #e7efff;
+  --sl-line: #e4edfc;            /* 카드 테두리 (section border) */
+  --sl-line-2: #d0daeb;          /* 작은 배지 테두리 (.title small) */
+
+  /* ---------- 색: 주색 · 보조색 · 강조색 ---------- */
+  --sl-primary: #1459d4;         /* 주색 (--green, 파란 테마) · 배지 글자 · eyebrow */
+  --sl-primary-from: #114ecc;    /* 주 버튼 그라데이션 시작 (button.primary) */
+  --sl-primary-to: #2378ed;      /* 주 버튼 그라데이션 끝 */
+  --sl-primary-ink: #174da8;     /* 기본 버튼 글자 (button) */
+  --sl-primary-soft: #edf6ff;    /* 배지·이름표 바탕 (--light, #mode) */
+  --sl-primary-active: #155bd9;  /* 탭 선택 (nav .active) */
+  --sl-logo: #144cbb;            /* 로고 SEALOOK */
+  --sl-secondary: #11a5cb;       /* 보조색: 로고 ON (header em) */
+  --sl-secondary-from: #3d9afa;  /* 가운데 탭 동그라미 그라데이션 (nav 3번째) */
+  --sl-secondary-to: #1648d9;
+  --sl-sky: #53cdff;             /* 요약 카드 아이콘 그라데이션 시작 (.brief span) */
+  --sl-accent: #f9805a;          /* 강조색: 코랄 (i) */
+  --sl-highlight: #fff1a9;       /* 강조 노랑 (.demoBtn span) */
+  --sl-highlight-2: #ffecb4;     /* 영상 위 작은 글자 (.overlay small) */
+  --sl-cyan-ink: #007fca;        /* 아이콘 타일 2번 색 (.shortcuts) */
+  --sl-cyan-soft: #edfaff;
+  --sl-purple: #6650cc;          /* 아이콘 타일 4번 색 (.shortcuts) */
+  --sl-purple-soft: #f2edff;
+  --sl-danger: #ff4145;          /* 녹화 점 (#onLive) */
+  --sl-danger-ink: #ae213a;      /* 빨간 링크 글자 (.ytlink) */
+  --sl-danger-soft: #fff0ef;
+
+  /* ---------- 색: 글자 ---------- */
+  --sl-ink: #142e56;             /* 본문 (--ink) */
+  --sl-ink-2: #536d92;           /* 작은 글자 (small) */
+  --sl-ink-3: #607496;           /* 꺼진 탭 글자 (nav button) */
+  --sl-ink-hint: #476284;        /* 안내 글 (.onHint) */
+  --sl-on-primary: #ffffff;      /* 주색 위 글자 */
+
+  /* ---------- 색: 어두운 면 · 투명 ---------- */
+  --sl-deep: #12294c;            /* 영상 위 둥근 버튼 (.overlay button) */
+  --sl-night: #101a25;           /* 영상 카드 바탕 (.onCam) */
+  --sl-night-2: #030817;         /* 전체 화면 바탕 (.fillScreen) */
+  --sl-toast: #163e43;           /* 토스트 (#toast) */
+  --sl-glass: #11203694;         /* 영상 위 반투명 버튼 (.onBottom button) */
+  --sl-glass-2: #090f1c88;       /* LIVE 배지 (#onLive) */
+  --sl-scrim: #041841ce;         /* 영상 아래 그림자 (.overlay) */
+  --sl-backdrop: #0a303978;      /* 팝업 뒤 (dialog::backdrop) */
+  --sl-white: #ffffff;
+  --sl-white-90: #ffffffe8;      /* 사진 위 배지 (.pill) */
+  --sl-white-95: #fffffff2;      /* 지도 핀 */
+  --sl-white-line: #ffffff77;    /* 어두운 면 위 테두리 (.overlay button) */
+  --sl-white-fill: #ffffff26;    /* 어두운 면 위 작은 배지 (.demoBtn small) */
+
+  /* ---------- 3D 마을 고유 (준호 앱에 없는 것 · 3D 모델 태그 색과 맞춤) ---------- */
+  --sl-tag: #ffd34d;             /* 태그 번호 배지 (3D 태그 모델과 같은 노랑) */
+  --sl-tag-ink: #5a3c00;
+  --sl-tag-glow: #ffd34dd9;
+
+  /* ---------- 그림자 ---------- */
+  --sl-shadow-card: 0 4px 18px #2558b309;      /* section */
+  --sl-shadow-float: 0 9px 24px #16315224;     /* .onCam · 지도 */
+  --sl-shadow-pill: 0 4px 15px #00194d55;      /* 지도 이름표 (.island button) */
+  --sl-shadow-primary: 0 5px 14px #1e63d52b;   /* button.primary */
+  --sl-shadow-nav: 0 -4px 25px #164ba516;      /* 하단 탭 */
+  --sl-shadow-tab: 0 3px 7px #07459429;        /* 선택된 탭 (.screenNav) */
+  --sl-shadow-sheet: 0 7px 24px #19255814;     /* #onBook 카드 */
+  --sl-shadow-pop: 0 4px 20px #0006;           /* 액자 (.memoryFrame) */
+  --sl-text-shadow: 0 1px 4px #000;            /* 영상 위 글자 (.onTop) */
+
+  /* ---------- 글꼴 ---------- */
+  --sl-font: "Noto Sans CJK KR", "Malgun Gothic", system-ui, sans-serif;   /* body */
+  --sl-font-logo: "Arial Black", sans-serif;                               /* header strong */
+  --sl-font-mono: monospace;                                               /* .onTop time */
+  --sl-tracking: -0.45px;        /* body letter-spacing */
+  --sl-tracking-title: -1.2px;   /* h1 */
+  --sl-tracking-eyebrow: 1.8px;  /* .eyebrow */
+
+  /* ---------- 글자 크기 단계 ---------- */
+  --sl-fs-2xs: 10px;   /* 아주 작은 배지 (.title small) */
+  --sl-fs-xs: 11px;    /* 탭 이름 · eyebrow */
+  --sl-fs-sm: 12px;    /* 배지 · 요약 카드 작은 글 */
+  --sl-fs-md: 13px;    /* small · 안내 */
+  --sl-fs-base: 15px;  /* 본문 */
+  --sl-fs-lg: 16px;    /* 큰 주 버튼 */
+  --sl-fs-h3: 18px;
+  --sl-fs-h2: 21px;
+  --sl-fs-h1: 25px;
+  --sl-fw-body: 500;
+  --sl-fw-bold: 700;
+  --sl-fw-heavy: 800;
+
+  /* ---------- 버튼 ---------- */
+  --sl-btn-radius: 14px;
+  --sl-btn-h: 43px;            /* button min-height */
+  --sl-btn-h-lg: 52px;         /* 큰 주 버튼 (.walk3d · .actions) */
+  --sl-btn-h-sm: 34px;         /* 작은 버튼 (.island · .hillTitle) */
+  --sl-btn-pad: 10px 14px;
+  --sl-btn-weight: 700;
+  --sl-press: scale(0.96);     /* button:active */
+  --sl-round-btn: 38px;        /* 영상 위 동그란 버튼 (.onBottom) */
+
+  /* ---------- 카드 ---------- */
+  --sl-card-radius: 24px;      /* section · dialog */
+  --sl-card-radius-sm: 18px;   /* .brief */
+  --sl-card-radius-xs: 16px;   /* .why · 이미지 */
+  --sl-card-pad: 19px;
+  --sl-sheet-radius: 24px 24px 0 0;
+
+  /* ---------- 이름표 · 배지 ---------- */
+  --sl-pill-radius: 30px;      /* .pill · #mode · 지도 이름표 */
+  --sl-pill-h: 30px;
+  --sl-pill-pad: 6px 11px;
+  --sl-badge-radius: 5px;      /* .title small */
+
+  /* ---------- 아이콘 ---------- */
+  --sl-icon: 23px;             /* 선 아이콘 (Lucide) 크기 */
+  --sl-icon-stroke: 1.8;       /* 선 굵기 (바로가기 타일은 2.2) */
+  --sl-icon-tile-w: 41px;      /* 아이콘 타일 (.shortcuts span) */
+  --sl-icon-tile-h: 39px;
+  --sl-icon-tile-radius: 15px;
+}

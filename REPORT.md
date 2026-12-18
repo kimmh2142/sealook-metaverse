@@ -4,6 +4,62 @@
 
 ---
 
+# 디자인 통일 1·2: 준호 앱(SEALOOK ON)과 3D 마을을 한 앱처럼
+
+3D 장면(모델·재질·조명·땅·건물 색)은 건드리지 않고, **화면 위 UI**와 **들어가는 전환**만 맞췄습니다.
+준호 원본 저장소(wnsgh6444-png/-AX-_to_-)는 수정하지 않았고, 준호 앱 쪽 변경은 내 Fork(kimmh2142/-AX-_to_-)의 `feature/village-entry` 브랜치에만 있습니다.
+
+## 0. 준호 앱에서 뽑은 디자인 토큰 (`css/design-tokens.css`)
+
+- 모든 이름은 `--sl-` 로 시작합니다. 기존 2D 화면(`style.css`)의 변수와 겹치지 않아 2D 화면에는 영향이 없습니다.
+- **3D 마을 UI의 색은 이 파일 한 곳에서만 정의**합니다. `village3d.css` 에는 색 값이 하나도 없고 모두 `var(--sl-…)` 입니다. 확인 명령은 아래 '확인'에 있습니다.
+- 준호 앱 CSS는 처음 테마(초록 `--green:#116862`)를 'SEALOOK 365' 블록에서 파란 테마로 덮어씁니다. 실제 화면은 파란 테마라 **덮어쓴 뒤 값**을 기준으로 했습니다. 브라우저에서 390×844로 연 홈 화면의 계산값으로 확인했습니다.
+
+| 분류 | 토큰 | 값 | 준호 앱 출처 (파일 · 선택자 · 화면) |
+|---|---|---|---|
+| 배경 | `--sl-bg` / `--sl-bg-page` | `#ffffff` / `#dcecfb` | app.css SEALOOK 365 `#phone` / `:root background` · 모든 화면 |
+| 배경 | `--sl-surface` · `--sl-line` | `#fff` · `#e4edfc` | app.css `section` (카드 바탕·테두리) · 마이, 리포트 |
+| 배경 | `--sl-surface-soft` | `#edf4ff` | app.css `button` (기본 버튼 바탕) · 모든 화면 |
+| 배경 | `--sl-surface-tint` | `#eff7ff` | app.css `.mint` |
+| 배경 | `--sl-brief-1·2·3` | `#e7f3ff` `#f0f7ff` `#eaf1ff` | app.css `.brief` 그라데이션 · 씰룩 마을 '보리의 하루' 카드 |
+| 배경 | `--sl-tile-1·2` | `#edf7ff` `#e7efff` | app.css `.shortcuts span` · 둘러보기 바로가기 아이콘 |
+| 주색 | `--sl-primary` | `#1459d4` | app.css SEALOOK 365 `--green` (이름은 green, 값은 파랑) · eyebrow, 배지 글자 |
+| 주색 | `--sl-primary-from` → `--sl-primary-to` | `#114ecc` → `#2378ed` | app.css `button.primary` (105° 그라데이션) · "3D 마을로 걸어 들어가기" |
+| 주색 | `--sl-primary-ink` | `#174da8` | app.css `button` 글자 |
+| 주색 | `--sl-primary-soft` | `#edf6ff` | app.css `--light` · `#mode` "로컬 · 설정" 배지 |
+| 주색 | `--sl-primary-active` | `#155bd9` | app.css `nav .active` |
+| 주색 | `--sl-logo` | `#144cbb` | app.css `header strong` "SEALOOK" |
+| 보조색 | `--sl-secondary` | `#11a5cb` | app.css `header em` "ON" |
+| 보조색 | `--sl-secondary-from` → `to` | `#3d9afa` → `#1648d9` | app.css `nav button:nth-child(3) svg` (가운데 탭 동그라미) |
+| 보조색 | `--sl-sky` | `#53cdff` | app.css `.brief span` 아이콘 |
+| 강조색 | `--sl-accent` | `#f9805a` | app.css `i` (코랄) |
+| 강조색 | `--sl-highlight` · `-2` | `#fff1a9` · `#ffecb4` | app.css `.demoBtn span` · `.overlay small` |
+| 강조색 | `--sl-cyan-ink/soft` · `--sl-purple/-soft` | `#007fca/#edfaff` · `#6650cc/#f2edff` | app.css `.shortcuts` 2·4번째 타일 |
+| 강조색 | `--sl-danger` · `-ink` · `-soft` | `#ff4145` · `#ae213a` · `#fff0ef` | on.css `#onLive` 녹화 점 · app.css `.ytlink` |
+| 글자 | `--sl-ink` / `-2` / `-3` / `-hint` | `#142e56` / `#536d92` / `#607496` / `#476284` | app.css `--ink` / `small` / `nav button` / on.css `.onHint` |
+| 어두운 면 | `--sl-deep` · `--sl-night` · `--sl-night-2` | `#12294c` · `#101a25` · `#030817` | app.css `.overlay button` · on.css `.onCam` · `.fillScreen` |
+| 어두운 면 | `--sl-toast` | `#163e43` | app.css `#toast` |
+| 투명 | `--sl-glass` · `--sl-glass-2` · `--sl-scrim` · `--sl-backdrop` | `#11203694` · `#090f1c88` · `#041841ce` · `#0a303978` | on.css `.onBottom button` · `#onLive` · app.css `.overlay` · `dialog::backdrop` |
+| 3D 마을 고유 | `--sl-tag` · `--sl-tag-ink` | `#ffd34d` · `#5a3c00` | **준호 앱에 없음.** 3D 보리 목에 걸린 태그 모델 색과 같게 둠 (태그 번호 배지 전용) |
+| 그림자 | `--sl-shadow-card` | `0 4px 18px #2558b309` | app.css `section` |
+| 그림자 | `--sl-shadow-float` | `0 9px 24px #16315224` | on.css `.onCam` · 씰룩 마을 지도 |
+| 그림자 | `--sl-shadow-pill` | `0 4px 15px #00194d55` | app.css `.island button` (지도 이름표) |
+| 그림자 | `--sl-shadow-primary` | `0 5px 14px #1e63d52b` | app.css `button.primary` |
+| 그림자 | `--sl-shadow-nav` · `-tab` · `-sheet` | `0 -4px 25px #164ba516` · `0 3px 7px #07459429` · `0 7px 24px #19255814` | app.css `nav` · `.screenNav` · on.css `#onBook` |
+| 글꼴 | `--sl-font` | "Noto Sans CJK KR", "Malgun Gothic", system-ui, sans-serif | app.css SEALOOK 365 `body` |
+| 글꼴 | `--sl-font-logo` | "Arial Black" | app.css `header strong` |
+| 글꼴 | `--sl-tracking` · `-title` · `-eyebrow` | `-0.45px` · `-1.2px` · `1.8px` | app.css `body` · `h1` · `.eyebrow` |
+| 글자 크기 | `--sl-fs-2xs … h1` | 10 · 11 · 12 · 13 · 15 · 16 · 18 · 21 · 25px | app.css `.title small` · `nav button`/`.eyebrow` · `.pill` · `small` · `:root` · `.walk3d` · `h3` · `h2` · `h1` |
+| 글자 굵기 | `--sl-fw-body/bold/heavy` | 500 · 700 · 800 | `.brief small` · `button` · `.eyebrow` |
+| 버튼 | `--sl-btn-radius` · `-h` · `-h-lg` · `-h-sm` | 14px · 43px · 52px · 34px | app.css `button` · `.walk3d`(계산값) · `.island button` |
+| 버튼 | `--sl-btn-pad` · `--sl-press` | `10px 14px` · `scale(.96)` | app.css `button` · `button:active` |
+| 버튼 | `--sl-round-btn` | 38px | on.css `.onBottom button` (영상 위 동그란 버튼) |
+| 카드 | `--sl-card-radius` · `-sm` · `-xs` · `--sl-card-pad` | 24 · 18 · 16px · 19px | app.css `section`/`dialog` · `.brief` · `.why` · `section` |
+| 이름표·배지 | `--sl-pill-radius` · `-h` · `-pad` | 30px · 30px · `6px 11px` | app.css `.pill`/`#mode` · 지도 이름표 |
+| 이름표·배지 | `--sl-badge-radius` | 5px | app.css `.title small` |
+| 아이콘 | `--sl-icon` · `--sl-icon-stroke` | 23px · 1.8 | app.css `nav svg` (Lucide 선 아이콘, 둥근 끝) |
+| 아이콘 | `--sl-icon-tile-w/h/radius` | 41 · 39 · 15px | app.css `.shortcuts span` (그라데이션 타일 위 선 아이콘) |
+
 # 5차: 영상으로 남기기 · 스티커 붙여 스토리 공유
 
 ## 볼 순서
