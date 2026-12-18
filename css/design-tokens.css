@@ -76,6 +76,12 @@
   --sl-shadow-sheet: 0 7px 24px #19255814;     /* #onBook 카드 */
   --sl-shadow-pop: 0 4px 20px #0006;           /* 액자 (.memoryFrame) */
   --sl-text-shadow: 0 1px 4px #000;            /* 영상 위 글자 (.onTop) */
+  /* 그림자·고리 색만 (위치·크기는 각 요소가 정함) — 위 준호 앱 그림자 값의 색 부분 */
+  --sl-shadow-color: #16315224;                /* = --sl-shadow-float 색 */
+  --sl-shadow-strong: #00194d55;               /* = --sl-shadow-pill 색 */
+  --sl-shadow-dark: #0006;                     /* = --sl-shadow-pop 색 */
+  --sl-primary-ring: #2378ed59;                /* 주색 끝(#2378ed) 35% — 선택 고리·탭 표시 */
+  --sl-danger-ring: #ff414559;                 /* 녹화 점(#ff4145) 35% */
 
   /* ---------- 글꼴 ---------- */
   --sl-font: "Noto Sans CJK KR", "Malgun Gothic", system-ui, sans-serif;   /* body */
