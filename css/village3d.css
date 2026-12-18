@@ -264,7 +264,7 @@
 .v3c-day .v3c-share{margin-top:8px;height:40px;font-size:15px}
 .v3c-empty{color:#8a8f9c;font-weight:700;margin:14px 0}
 /* ===== 5차: 스티커 붙여 스토리 공유 (#share3d) ===== */
-.v3h{position:absolute;inset:0;z-index:5;background:linear-gradient(#2b3142,#1b1f2c);display:flex;flex-direction:column;align-items:center;padding-top:104px}
+.v3h{position:absolute;inset:0;z-index:4;background:linear-gradient(#2b3142,#1b1f2c);display:flex;flex-direction:column;align-items:center;padding-top:104px}
 .v3h-story{position:relative;width:212px;height:377px;border-radius:16px;overflow:hidden;background:#444;box-shadow:0 10px 28px rgba(0,0,0,.45);flex:none;touch-action:none}
 .v3h-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .v3h-bar{position:absolute;left:8px;right:8px;top:7px;height:3px;border-radius:2px;background:rgba(255,255,255,.35)}.v3h-bar i{display:block;width:40%;height:100%;background:#fff;border-radius:2px}
@@ -301,3 +301,4 @@
 .v3h-ok{font-size:28px;margin-top:14px;display:inline-block}
 .v3h-done p{margin:4px 0 16px;color:#cfd5e2;font-weight:700}
 .v3h-dbtns{display:flex;gap:8px}
+.v3d.v3-share .v3d-top{z-index:6}

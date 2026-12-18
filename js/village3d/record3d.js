@@ -19,7 +19,7 @@ export const DEMO_REC = {      // #demo-record3d 약 10초
 };
 export const DEMO_SHARE = {    // #demo-share3d 약 12초
   intro: 2200,    // 자막 + 미리보기
-  sticker: 750,   // 스티커 하나 붙이는 간격
+  sticker: 900,   // 스티커 하나 붙이는 간격
   drag: 800,      // 끌어서 옮기기
   rotate: 500,    // ↻ 살짝 회전
   post: 700,      // '스토리에 올리기'
@@ -38,7 +38,7 @@ export const STICKERS = [
   { id: 'loc', label: '위치', html: () => '<span class="v3h-chip loc">📍 씰룩 마을</span>', w: 0 }
 ];
 /* 스티커가 처음 붙는 자리 (미리보기 안 비율) */
-const SLOTS = [[0.28, 0.2], [0.68, 0.62], [0.5, 0.86], [0.72, 0.16], [0.3, 0.7], [0.5, 0.42]];
+const SLOTS = [[0.3, 0.2], [0.7, 0.13], [0.38, 0.91], [0.25, 0.62], [0.78, 0.5], [0.5, 0.42]];   // 가운데(보리)는 비워 둠
 
 export function tween(ms, fn, done) {
   const t0 = performance.now();
@@ -201,7 +201,7 @@ export function buildRecord(V, R) {
       const up = () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); save(); };
       window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up);
     });
-    el.querySelector('.v3h-rot').addEventListener('click', e => { e.stopPropagation(); rotate(p); });
+    el.querySelector('.v3h-rot').addEventListener('click', e => { e.stopPropagation(); if (!V.demoOn) rotate(p); });
     return el;
   }
   /* 미리보기 밖으로 못 나가게 */
@@ -223,7 +223,7 @@ export function buildRecord(V, R) {
     save();
     return p;
   }
-  ui.querySelectorAll('[data-st]').forEach(b => b.addEventListener('click', () => addSticker(b.dataset.st)));
+  ui.querySelectorAll('[data-st]').forEach(b => b.addEventListener('click', () => { if (!V.demoOn) addSticker(b.dataset.st); }));   // 자동 재생은 직접 붙임 (탭 표시가 클릭까지 해서 두 번 붙지 않게)
   $('.v3h-post').addEventListener('click', () => { select(null); sheet.hidden = false; });
   $('.v3h-cancel').addEventListener('click', () => { sheet.hidden = true; });
   ui.querySelectorAll('[data-app]').forEach(b => b.addEventListener('click', () => {
@@ -252,12 +252,18 @@ export function buildRecord(V, R) {
   function ensureShot() {
     if ((V.look.album || []).length) return Promise.resolve();
     R.poseOnCushion(null, true); R.tv(true); R.startTilt();
+    V.bori.updateMatrixWorld(true);
     const head = new THREE.Vector3(); V.bori.userData.head.getWorldPosition(head);
-    const f = new THREE.Vector3(head.x, 0.1, head.z + 0.6); f.free = true; V.camFocus = f; V.camZoom = 0.42; snap();
-    return new Promise(res => requestAnimationFrame(() => requestAnimationFrame(() => capture().then(thumb => {
-      setLook({ album: [{ date: today(), line: lineOf(), thumb }], stickers: [] });
-      V.camFocus = null; V.camZoom = 1; res();
-    }))));
+    const f = new THREE.Vector3(head.x, 0.1, head.z + 0.6); f.free = true; V.camFocus = f; V.camZoom = 0.5; V.hideBoriTag = true; snap();
+    /* 카메라가 자리 잡을 때까지 (스토리 화면 뒤에서) 실제로 그려진 프레임 30개쯤 기다렸다 찍음 */
+    const n0 = V.frameNo || 0;
+    return new Promise(res => {
+      const wait = () => ((V.frameNo || 0) - n0 < 30 ? requestAnimationFrame(wait) : capture().then(thumb => {
+        setLook({ album: [{ date: today(), line: lineOf(), thumb }], stickers: [] });
+        V.camFocus = null; V.camZoom = 1; V.hideBoriTag = false; res();
+      }));
+      wait();
+    });
   }
   function openShare() {
     sheet.hidden = true; done.hidden = true;
@@ -274,11 +280,11 @@ export function buildRecord(V, R) {
       clearTimeout(behaving); recording = false;
       vf.hidden = true; flash.hidden = true; fly.hidden = true; saved.hidden = true; recBtn.hidden = false; albumBtn.classList.remove('v3c-wait');
       renderAlbumBadge();
-      if (mode === 'record') {
+      if (mode === 'record' || mode === 'share') {
         if (!(V.look.stripes && V.look.cushion && V.look.belly && V.look.tilt)) setLook({ stripes: true, cushion: true, belly: true, tilt: true });   // 닮아 가기가 끝난 보리
         R.showCushion();
       }
-      if (mode === 'share') return openShare();
+      if (mode === 'share') { V.capBottom = 212; return openShare(); }
     },
     behave, record, addSticker, rotate, openShare, posted,
     get placed() { return placed; }, place, recBtn, albumBtn, sheet, done
@@ -314,7 +320,7 @@ export async function shareDemo(T, ctx) {
   T.tapEl(btn('seal1')); const s1 = rec.addSticker('seal1');
   if (!await T.wait(D.sticker)) return;
   /* 끌어서 옮기기 (손가락이 끄는 것처럼 탭 표시가 따라감) */
-  const from = { x: s1.x, y: s1.y }, to = { x: 0.3, y: 0.5 };
+  const from = { x: s1.x, y: s1.y }, to = { x: 0.8, y: 0.75 };
   const lay = ui.querySelector('.v3h-layer');
   const tapAtFrac = (x, y) => { const r = lay.getBoundingClientRect(), b = ctx.V.el.getBoundingClientRect(), s = b.width / (ctx.V.el.offsetWidth || b.width); T.tap((r.left - b.left) / s + x * lay.offsetWidth, (r.top - b.top) / s + y * lay.offsetHeight); };
   tapAtFrac(from.x, from.y);

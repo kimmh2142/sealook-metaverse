@@ -194,7 +194,7 @@ export function switchTo(id, r) {
   V.el.querySelector('.v3d-back').textContent = def.back ? '← 마을' : '← 지도';
   V.camera.fov = ctx.cam.fov || 52; V.camera.updateProjectionMatrix();
   /* 공통 초기화 */
-  V.target = null; V.path = []; V.keys = {}; V.onArrive = null; V.camOverride = null; V.camZoom = 1; V.camFocus = null; V.hideBoriTag = false; ctx.tip = null;
+  V.target = null; V.path = []; V.keys = {}; V.onArrive = null; V.camOverride = null; V.camZoom = 1; V.camFocus = null; V.hideBoriTag = false; V.capBottom = 0; ctx.tip = null;
   V.lift = 0; V.liftCur = 0; V.speed = 4.2; V.arriveLoose = false;
   setPose(V.bori, null); V.bori.userData.tilt = 0;
   V.marker.material.opacity = 0.001;   // 0 이면 three 가 그리지 않아 첫 걷기 때 셰이더를 만드느라 2초 멈춤 → 아주 옅게 늘 그려 둠 (5차)
@@ -445,8 +445,8 @@ function placeCaption() {
   const top = capSp.y - 8, bot = capSp2.y + 14;                    // 이름표부터 발끝까지
   const hits = (y0, y1) => y1 > top && y0 < bot;
   const blocked = (y0, y1) => [...V.el.querySelectorAll('.v3d-ui:not([hidden]) button, .v3d-ui:not([hidden]) .v3d-btn')].some(e => { if (!e.offsetParent) return false; const r = e.getBoundingClientRect(), b = V.el.getBoundingClientRect(), s = b.width / (V.el.offsetWidth || b.width); const ry0 = (r.top - b.top) / s, ry1 = (r.bottom - b.top) / s; return ry1 > y0 && ry0 < y1 && getComputedStyle(e).opacity !== '0'; });
-  let y = H - 150 - h;
-  if (hits(y, y + h)) {
+  let y = H - (V.capBottom || 150) - h;                              // capBottom: 장면이 아래쪽을 많이 쓸 때 (스티커 서랍 등)
+  if (!V.capBottom && hits(y, y + h)) {
     const low = H - 34 - h;                                          // 맨 아래 (시연용 표시 위)
     if (!hits(low, low + h) && !blocked(low, low + h)) y = low;
     else y = Math.max(118, top - h - 10);

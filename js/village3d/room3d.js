@@ -641,6 +641,7 @@ function build(V) {
       ui.classList.toggle('mode-grow', mode === 'grow');
       ui.classList.toggle('mode-record', mode === 'record');
       ui.classList.toggle('mode-share', mode === 'share');
+      V.el.classList.toggle('v3-share', mode === 'share');        // 공유 화면에서도 위쪽 '← 마을' 막대는 보이게
       V.hideBoriTag = false;
       this.cam.clampX = mode === 'grow' ? [-0.2, 0.2] : [-1.2, 1.2];       // 닮아 가기: 창가·보리·책상이 한 화면에
       ui.classList.toggle('mode-room', mode === 'room');
@@ -672,6 +673,7 @@ function build(V) {
         renderGauge();
       }
     },
+    onLeave() { V.el.classList.remove('v3-share'); },
     onWalk() { V.bori.userData.tilt = 0; tiltLoop = 0; hop = null; },
     /* 자동 재생용 */
     startPlace, placeAt, get item() { return item; }, spotMarks, get placeOnly() { return placeOnly; },
