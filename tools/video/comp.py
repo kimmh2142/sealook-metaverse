@@ -68,7 +68,7 @@ def screen_canvas(frame):
 _panels = {}
 def panel(ch):
     """ch = dict(no, total, head, title, desc, lit)"""
-    key = (ch['no'], ch['head'], ch['title'], ch['desc'], ch['lit'], ch['total'])
+    key = (ch['no'], ch['head'], ch['title'], ch['desc'], ch['lit'], ch['total'], ch.get('tag'))
     if key in _panels: return _panels[key]
     im = Image.new('RGBA', (W - 1050, H), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
     X = 1065 - 1050
@@ -85,6 +85,10 @@ def panel(ch):
     else:   # 긴 설명은 ' · ' 에서 두 줄로
         a, b = ch['desc'].split(' · ', 1)
         text(596, a, fd, (211, 233, 255)); text(644, b, fd, (211, 233, 255))
+    if ch.get('tag'):   # 설명 아래 작은 태그 (생애주기 챕터에서 화면마다 바뀜)
+        ft = font(24, 'Bold'); tw = d.textlength(ch['tag'], font=ft)
+        d.rounded_rectangle((X, 650, X + tw + 36, 694), radius=22, fill=(26, 63, 120), outline=(125, 199, 236), width=2)
+        d.text((X + 18, 672), ch['tag'], font=ft, fill=(190, 228, 250), anchor='lm')
     text(920, 'SEALOOK VILLAGE', font(24, 'Bold'), (122, 148, 194))
     lw = d.textlength('SEALOOK VILLAGE', font=font(24, 'Bold'))
     d.ellipse((X + lw + 27, 917, X + lw + 33, 923), fill=(122, 148, 194))

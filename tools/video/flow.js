@@ -28,8 +28,8 @@ const { chromium } = require('playwright');
     if (pages[pages.length - 1] !== s.page) pages.push(s.page);
     if (s.sc && scenes[scenes.length - 1] !== s.sc) scenes.push(s.sc);
     if (/두부/.test(s.body)) dubu++;
-    if (/포토 스튜디오/.test(s.body)) studio++;
-    for (const w of ['별빛 언덕에', '사주', '급여량', '병원']) if (s.body.includes(w)) hits.add(w);
+    if (/포토 스튜디오/.test(s.body) && s.page === 'album') studio++;   // 앨범 안 포토 스튜디오 묶음 (2차: 생애주기의 포토 스튜디오 화면은 넣음)
+    for (const w of ['보리의 하루', '헤이븐', '에이블', '동광로', '바우뫼로', '532-5119', '2058-1882', '별빛 언덕 입장', '포토북']) if (s.body.includes(w)) hits.add(w);
     await p.waitForTimeout(150);
   }
   console.log(JSON.stringify({ pages, scenes, enterCount: await p.evaluate(() => window.__enterCount), dubu, studio, words: [...hits], errs }, null, 1));
